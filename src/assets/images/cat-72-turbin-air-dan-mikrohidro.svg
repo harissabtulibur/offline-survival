@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Roda Kincir Aliran Sungai & Alternator DC">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Roda Kincir Aliran Sungai &amp; Alternator DC">
   <rect width="800" height="450" fill="#e0f2fe"/>
   <rect x="18" y="18" width="764" height="414" rx="14" fill="#fbf9f5" stroke="#0369a1" stroke-opacity="0.35" stroke-width="2"/>
   <g stroke="#0369a1" stroke-opacity="0.07" stroke-width="1">
@@ -8,7 +8,7 @@
     <line x1="690" y1="90" x2="690" y2="360"/>
   </g>
   <text x="42" y="54" font-size="12" font-family="monospace" font-weight="bold" fill="#0369a1">PELAT TEKNIS ARSIP #72 · MIKROHIDRO · OFFLINE SURVIVAL INTERNET</text>
-  <text x="42" y="76" font-size="19" font-family="Georgia, serif" font-weight="bold" fill="#1c1917">Roda Kincir Aliran Sungai & Alternator DC</text>
+  <text x="42" y="76" font-size="19" font-family="Georgia, serif" font-weight="bold" fill="#1c1917">Roda Kincir Aliran Sungai &amp; Alternator DC</text>
   <circle cx="245" cy="215" r="62" fill="#fff" stroke="#0369a1" stroke-width="3"/>
       <circle cx="245" cy="215" r="22" fill="#0369a1" fill-opacity="0.2" stroke="#0369a1" stroke-width="2"/>
       <line x1="307" y1="215" x2="430" y2="215" stroke="#0369a1" stroke-width="3"/>

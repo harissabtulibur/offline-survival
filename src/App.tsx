@@ -3,19 +3,23 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  Clock,
   Compass,
   Download,
   FolderTree,
   HardDrive,
+  History,
   Info,
   Monitor,
   Moon,
   RefreshCw,
   Search,
   ShieldCheck,
+  Shuffle,
   Smartphone,
   Sun,
   Tag,
+  Trash2,
   User,
   Wifi,
   WifiOff,
@@ -28,13 +32,14 @@ import { APP_INFO } from './config/appInfo';
 import {
   ARTICLE_BY_ID,
   ARTICLE_CATALOG,
+  CATEGORY_STATS,
   POPULAR_ARTICLE_IDS,
   RECOMMENDED_ARTICLE_IDS,
 } from './data/catalog';
 import { CATEGORIES, LOCAL_IMAGES } from './data/categories';
 import { useOnlineStatus, usePWAInstall } from './hooks/usePWAInstall';
 import { compileArticleContent } from './services/articleEngine';
-import { searchArticles } from './services/searchEngine';
+import { searchArticles, SearchScope } from './services/searchEngine';
 import {
   buildCheckpointFromArticles,
   clearAllGeneratedArticles,
@@ -52,6 +57,7 @@ import {
 
 type ActiveView =
   | 'home'
+  | 'intro'
   | 'categories'
   | 'category-detail'
   | 'search'
@@ -59,6 +65,47 @@ type ActiveView =
   | 'directory'
   | 'manage'
   | 'about';
+
+interface SearchHistoryEntry {
+  query: string;
+  scope: SearchScope;
+  timestamp: string;
+}
+
+interface VisitHistoryEntry {
+  id: string;
+  title: string;
+  categoryName: string;
+  latinName?: string;
+  timestamp: string;
+}
+
+const SEARCH_HISTORY_KEY = 'osi_search_history_v1';
+const VISIT_HISTORY_KEY = 'osi_visit_history_v1';
+
+const SCOPE_LABELS: Record<SearchScope, string> = {
+  all: 'Semua (13.200)',
+  'wiki-flora': 'Flora Wikipedia (2.100)',
+  'wiki-fauna': 'Fauna Wikipedia (2.100)',
+  survival: 'Survival & Teknis (9.000)',
+};
+
+function formatHistoryTime(iso: string): string {
+  try {
+    const diffMs = Date.now() - new Date(iso).getTime();
+    const mins = Math.floor(diffMs / 60000);
+    if (mins < 1) return 'Baru saja';
+    if (mins < 60) return `${mins} mnt lalu`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `${hrs} jam lalu`;
+    return new Date(iso).toLocaleDateString('id-ID', {
+      day: '2-digit',
+      month: 'short',
+    });
+  } catch {
+    return '';
+  }
+}
 
 const DOMAIN_GROUPS = [
   'Semua',
@@ -105,11 +152,39 @@ export default function App() {
   // Search state
   const [heroQuery, setHeroQuery] = useState('');
   const [heroCatFilter, setHeroCatFilter] = useState<number | 'all'>('all');
+  const [homeScope, setHomeScope] = useState<SearchScope>('all');
+  const [showHomeAutocomplete, setShowHomeAutocomplete] = useState(false);
+  const homeSearchContainerRef = useRef<HTMLDivElement>(null);
+
   const [searchQuery, setSearchQuery] = useState('');
   const [searchCatFilter, setSearchCatFilter] = useState<number | 'all'>('all');
+  const [searchScope, setSearchScope] = useState<SearchScope>('all');
   const [searchDifficulty, setSearchDifficulty] = useState<DifficultyLevel | 'all'>('all');
   const [searchRisk, setSearchRisk] = useState<RiskLevel | 'all'>('all');
   const [onlyGenerated, setOnlyGenerated] = useState(false);
+
+  // Persisted Google-style Search & Visit History
+  const [searchHistory, setSearchHistory] = useState<SearchHistoryEntry[]>(() => {
+    try {
+      const raw = localStorage.getItem(SEARCH_HISTORY_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.slice(0, 15) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [visitHistory, setVisitHistory] = useState<VisitHistoryEntry[]>(() => {
+    try {
+      const raw = localStorage.getItem(VISIT_HISTORY_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.slice(0, 12) : [];
+    } catch {
+      return [];
+    }
+  });
 
   // Theme & PWA state
   const [isDark, setIsDark] = useState<boolean>(() => {
@@ -136,6 +211,19 @@ export default function App() {
   }, [isDark]);
 
   useEffect(() => {
+    const handleOutsideClick = (ev: MouseEvent) => {
+      if (
+        homeSearchContainerRef.current &&
+        !homeSearchContainerRef.current.contains(ev.target as Node)
+      ) {
+        setShowHomeAutocomplete(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, []);
+
+  useEffect(() => {
     let active = true;
     initializeLibraryStorage()
       .then(({ articles, checkpoint: cp }) => {
@@ -151,6 +239,86 @@ export default function App() {
     };
   }, []);
 
+  const recordSearchHistory = useCallback((query: string, scope: SearchScope) => {
+    const cleaned = query.trim();
+    if (!cleaned) return;
+    setSearchHistory((prev) => {
+      const next: SearchHistoryEntry[] = [
+        { query: cleaned, scope, timestamp: new Date().toISOString() },
+        ...prev.filter((h) => h.query.toLowerCase() !== cleaned.toLowerCase()),
+      ].slice(0, 15);
+      try {
+        localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage quota errors
+      }
+      return next;
+    });
+  }, []);
+
+  const removeSearchHistoryItem = useCallback((queryToRemove: string) => {
+    setSearchHistory((prev) => {
+      const next = prev.filter((h) => h.query !== queryToRemove);
+      try {
+        localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
+  const clearSearchHistory = useCallback(() => {
+    setSearchHistory([]);
+    try {
+      localStorage.removeItem(SEARCH_HISTORY_KEY);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const recordVisitHistory = useCallback((item: ArticleCatalogItem) => {
+    setVisitHistory((prev) => {
+      const next: VisitHistoryEntry[] = [
+        {
+          id: item.id,
+          title: item.title,
+          categoryName: item.categoryName,
+          latinName: item.wikiMeta?.latinName,
+          timestamp: new Date().toISOString(),
+        },
+        ...prev.filter((v) => v.id !== item.id),
+      ].slice(0, 12);
+      try {
+        localStorage.setItem(VISIT_HISTORY_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
+  const removeVisitHistoryItem = useCallback((idToRemove: string) => {
+    setVisitHistory((prev) => {
+      const next = prev.filter((v) => v.id !== idToRemove);
+      try {
+        localStorage.setItem(VISIT_HISTORY_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
+  const clearVisitHistory = useCallback(() => {
+    setVisitHistory([]);
+    try {
+      localStorage.removeItem(VISIT_HISTORY_KEY);
+    } catch {
+      // ignore
+    }
+  }, []);
+
   const navigateTo = useCallback(
     (nextView: ActiveView) => {
       setPrevView(view);
@@ -162,7 +330,10 @@ export default function App() {
 
   const openArticle = useCallback(
     (id: string) => {
-      if (!ARTICLE_BY_ID.has(id)) return;
+      const item = ARTICLE_BY_ID.get(id);
+      if (!item) return;
+      recordVisitHistory(item);
+      setShowHomeAutocomplete(false);
       if (view !== 'article') {
         setPrevView(view);
       }
@@ -170,7 +341,7 @@ export default function App() {
       setView('article');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [view]
+    [view, recordVisitHistory]
   );
 
   const openCategory = useCallback(
@@ -185,14 +356,37 @@ export default function App() {
 
   const handleHeroSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (heroQuery.trim()) {
+      recordSearchHistory(heroQuery, homeScope);
+    }
+    setShowHomeAutocomplete(false);
     setSearchQuery(heroQuery);
     setSearchCatFilter(heroCatFilter);
+    setSearchScope(homeScope);
     navigateTo('search');
   };
 
-  const quickSearch = (term: string) => {
+  const handleRandomArticle = () => {
+    const pool = ARTICLE_CATALOG.filter((item) => {
+      if (homeScope === 'wiki-flora') return item.categoryId >= 301 && item.categoryId <= 335;
+      if (homeScope === 'wiki-fauna') return item.categoryId >= 336 && item.categoryId <= 370;
+      if (homeScope === 'survival') return item.categoryId <= 300;
+      return true;
+    });
+    const list = pool.length > 0 ? pool : ARTICLE_CATALOG;
+    const picked = list[Math.floor(Math.random() * list.length)];
+    if (picked) {
+      openArticle(picked.id);
+    }
+  };
+
+  const quickSearch = (term: string, scope: SearchScope = 'all') => {
+    recordSearchHistory(term, scope);
+    setShowHomeAutocomplete(false);
     setHeroQuery(term);
+    setHomeScope(scope);
     setSearchQuery(term);
+    setSearchScope(scope);
     setSearchCatFilter('all');
     navigateTo('search');
   };
@@ -246,17 +440,10 @@ export default function App() {
     setIsBatchRunning(true);
     try {
       let targetBatch = 1;
-      for (let b = 1; b <= CATEGORIES.length; b++) {
-        const startId = (b - 1) * 30 + 1;
-        let missing = false;
-        for (let n = startId; n < startId + 30; n++) {
-          if (!generatedArticles.has(String(n).padStart(4, '0'))) {
-            missing = true;
-            break;
-          }
-        }
-        if (missing) {
-          targetBatch = b;
+      for (const cat of CATEGORIES) {
+        const items = CATEGORY_STATS.get(cat.id)?.items ?? [];
+        if (items.some((it) => !generatedArticles.has(it.id))) {
+          targetBatch = cat.id;
           break;
         }
       }
@@ -373,18 +560,30 @@ export default function App() {
       .filter(Boolean);
   }, [generatedArticles]);
 
+  const homeSuggestions = useMemo(() => {
+    if (!heroQuery.trim()) return [];
+    return searchArticles({
+      query: heroQuery,
+      categoryId: heroCatFilter,
+      scope: homeScope,
+      generatedMap: generatedArticles,
+      limit: 8,
+    });
+  }, [heroQuery, heroCatFilter, homeScope, generatedArticles]);
+
   const searchResults = useMemo(
     () =>
       searchArticles({
         query: searchQuery,
         categoryId: searchCatFilter,
+        scope: searchScope,
         difficulty: searchDifficulty,
         riskLevel: searchRisk,
         onlyGenerated,
         generatedMap: generatedArticles,
         limit: 120,
       }),
-    [searchQuery, searchCatFilter, searchDifficulty, searchRisk, onlyGenerated, generatedArticles]
+    [searchQuery, searchCatFilter, searchScope, searchDifficulty, searchRisk, onlyGenerated, generatedArticles]
   );
 
   const activeCategory = useMemo(
@@ -424,13 +623,14 @@ export default function App() {
             </span>
           </button>
 
-          {/* Zone 2: Primary Navigation (5 concise links) */}
+          {/* Zone 2: Primary Navigation */}
           <nav
             aria-label="Navigasi Utama"
-            className="hidden md:flex items-center gap-6 text-sm font-medium"
+            className="hidden md:flex items-center gap-5 text-sm font-medium"
           >
             {[
               { id: 'home', label: 'Beranda' },
+              { id: 'intro', label: 'Intro' },
               { id: 'categories', label: 'Kategori' },
               { id: 'search', label: 'Pencarian' },
               { id: 'directory', label: `Direktori ${ARTICLE_CATALOG.length.toLocaleString('id-ID')}` },
@@ -475,6 +675,7 @@ export default function App() {
         <div className="md:hidden border-t border-stone-200/80 dark:border-stone-800/80 px-4 py-2 flex items-center gap-4 overflow-x-auto text-xs font-medium">
           {[
             { id: 'home', label: 'Beranda' },
+            { id: 'intro', label: 'Intro' },
             { id: 'categories', label: `${CATEGORIES.length} Kategori` },
             { id: 'search', label: 'Pencarian' },
             { id: 'directory', label: `Direktori ${ARTICLE_CATALOG.length.toLocaleString('id-ID')}` },
@@ -576,7 +777,348 @@ export default function App() {
 
       {/* Main Content Workspace */}
       <main className="flex-1">
+        {/* GOOGLE SEARCH-STYLE HOME VIEW (BERANDA) */}
         {view === 'home' && (
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-14">
+            {/* Centered Wordmark + Search Box */}
+            <div className="max-w-2xl mx-auto text-center space-y-6">
+              <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-900 dark:bg-emerald-700 text-white shadow-sm">
+                <Compass className="w-7 h-7" />
+              </div>
+
+              <div>
+                <h1 className="text-3xl sm:text-5xl font-serif font-bold tracking-tight text-stone-900 dark:text-stone-50">
+                  OFFLINE SURVIVAL
+                </h1>
+                <p className="text-xs sm:text-sm font-mono text-stone-500 dark:text-stone-400 mt-2">
+                  {ARTICLE_CATALOG.length.toLocaleString('id-ID')} Artikel · {CATEGORIES.length} Kategori · Atlas Wikipedia Flora &amp; Fauna Nusantara
+                </p>
+              </div>
+
+              {/* Rounded Google-style Search Bar + Autocomplete Dropdown */}
+              <form onSubmit={handleHeroSearchSubmit} className="space-y-4">
+                <div ref={homeSearchContainerRef} className="relative text-left">
+                  <div className="flex items-center rounded-full border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 shadow-sm hover:shadow-md focus-within:shadow-md focus-within:ring-2 focus-within:ring-emerald-700/40 transition-shadow px-4 sm:px-5 py-1.5">
+                    <Search className="w-5 h-5 text-stone-400 shrink-0 mr-3" />
+                    <input
+                      type="text"
+                      value={heroQuery}
+                      onFocus={() => setShowHomeAutocomplete(true)}
+                      onChange={(e) => {
+                        setHeroQuery(e.target.value);
+                        setShowHomeAutocomplete(true);
+                      }}
+                      placeholder="Telusuri ensiklopedia offline (mis. burung bangau, anggrek hitam, saringan air)..."
+                      aria-label="Telusuri ensiklopedia offline"
+                      className="w-full py-2.5 text-sm sm:text-base bg-transparent text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none"
+                    />
+                    {heroQuery && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setHeroQuery('');
+                          setShowHomeAutocomplete(false);
+                        }}
+                        aria-label="Hapus teks pencarian"
+                        className="p-1.5 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 shrink-0"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Live Autocomplete Dropdown */}
+                  {showHomeAutocomplete && heroQuery.trim().length > 0 && (
+                    <div className="absolute left-0 right-0 mt-2 rounded-2xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 shadow-xl z-20 overflow-hidden">
+                      {homeSuggestions.length === 0 ? (
+                        <div className="px-5 py-4 text-sm text-stone-500 dark:text-stone-400">
+                          Tidak ada kecocokan langsung untuk &ldquo;{heroQuery}&rdquo;. Tekan Enter untuk pencarian toleran salah ketik.
+                        </div>
+                      ) : (
+                        <ul className="divide-y divide-stone-100 dark:divide-stone-800 max-h-96 overflow-y-auto">
+                          {homeSuggestions.map(({ article }) => (
+                            <li key={article.id}>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  recordSearchHistory(heroQuery, homeScope);
+                                  openArticle(article.id);
+                                }}
+                                className="w-full text-left px-5 py-3 hover:bg-stone-50 dark:hover:bg-stone-800/80 transition-colors flex items-start justify-between gap-3"
+                              >
+                                <div className="min-w-0">
+                                  <div className="text-sm font-medium text-stone-900 dark:text-stone-100 truncate">
+                                    {article.title}
+                                    {article.wikiMeta && (
+                                      <span className="ml-2 text-xs italic font-normal text-emerald-800 dark:text-emerald-400">
+                                        ({article.wikiMeta.latinName})
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="text-xs text-stone-500 dark:text-stone-400 truncate mt-0.5">
+                                    #{article.id} · {article.categoryName}
+                                  </div>
+                                </div>
+                                <span className="shrink-0 text-[11px] font-mono text-stone-400 dark:text-stone-500 pt-0.5">
+                                  {article.wikiMeta ? 'Wikipedia' : 'Panduan'}
+                                </span>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      <div className="bg-stone-50 dark:bg-stone-950 px-5 py-2.5 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between text-xs">
+                        <span className="text-stone-500 dark:text-stone-400">
+                          Menampilkan pratinjau instan ({SCOPE_LABELS[homeScope]})
+                        </span>
+                        <button
+                          type="submit"
+                          className="font-semibold text-emerald-800 dark:text-emerald-400 hover:underline"
+                        >
+                          Lihat semua hasil &rarr;
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Scope Selector */}
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  {(Object.keys(SCOPE_LABELS) as SearchScope[]).map((sc) => (
+                    <button
+                      key={sc}
+                      type="button"
+                      onClick={() => setHomeScope(sc)}
+                      className={`px-3.5 py-1.5 text-xs font-medium rounded-full border transition-colors ${
+                        homeScope === sc
+                          ? 'border-emerald-800 bg-emerald-900 text-white dark:bg-emerald-600 dark:border-emerald-500'
+                          : 'border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800'
+                      }`}
+                    >
+                      {SCOPE_LABELS[sc]}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Google-like Dual Action Buttons */}
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+                  <button
+                    type="submit"
+                    className="px-6 py-2.5 text-sm font-medium rounded-lg bg-emerald-900 dark:bg-emerald-600 text-white hover:bg-emerald-800 dark:hover:bg-emerald-500 transition-colors"
+                  >
+                    Cari di Ensiklopedia
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleRandomArticle}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-800 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+                  >
+                    <Shuffle className="w-4 h-4 text-emerald-800 dark:text-emerald-400" />
+                    Artikel Acak
+                  </button>
+                </div>
+              </form>
+
+              <div className="text-xs text-stone-500 dark:text-stone-400">
+                Ingin melihat pengantar, artikel populer, dan daftar sorotan?{' '}
+                <button
+                  type="button"
+                  onClick={() => navigateTo('intro')}
+                  className="text-emerald-800 dark:text-emerald-400 font-semibold hover:underline"
+                >
+                  Buka Halaman Intro &rarr;
+                </button>
+              </div>
+            </div>
+
+            {/* History Panel Directly Below Google Search Area */}
+            <section
+              aria-label="Riwayat Pencarian dan Kunjungan"
+              className="mt-12 pt-8 border-t border-stone-200/80 dark:border-stone-800 grid grid-cols-1 md:grid-cols-2 gap-6"
+            >
+              {/* Search History Card */}
+              <div className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-950 p-5 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-sm font-semibold text-stone-900 dark:text-stone-100 flex items-center gap-2">
+                    <History className="w-4 h-4 text-emerald-800 dark:text-emerald-400" />
+                    Riwayat Pencarian
+                  </h2>
+                  {searchHistory.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={clearSearchHistory}
+                      className="inline-flex items-center gap-1 text-xs text-stone-500 hover:text-rose-700 dark:hover:text-rose-400"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      Hapus Semua
+                    </button>
+                  )}
+                </div>
+
+                {searchHistory.length === 0 ? (
+                  <div className="space-y-3">
+                    <p className="text-xs text-stone-500 dark:text-stone-400">
+                      Belum ada riwayat pencarian. Coba telusuri topik populer di bawah ini:
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {[
+                        { label: 'Burung Bangau', scope: 'wiki-fauna' as SearchScope },
+                        { label: 'Komodo', scope: 'wiki-fauna' as SearchScope },
+                        { label: 'Anggrek Hitam', scope: 'wiki-flora' as SearchScope },
+                        { label: 'Rafflesia', scope: 'wiki-flora' as SearchScope },
+                        { label: 'Pemurnian Air', scope: 'survival' as SearchScope },
+                        { label: 'Oralit', scope: 'survival' as SearchScope },
+                      ].map((chip) => (
+                        <button
+                          key={chip.label}
+                          type="button"
+                          onClick={() => quickSearch(chip.label, chip.scope)}
+                          className="px-3 py-1.5 text-xs rounded-full border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 text-stone-700 dark:text-stone-300 hover:border-emerald-700 dark:hover:border-emerald-500 transition-colors"
+                        >
+                          {chip.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <ul className="divide-y divide-stone-100 dark:divide-stone-900">
+                    {searchHistory.slice(0, 8).map((entry) => (
+                      <li
+                        key={`${entry.query}-${entry.timestamp}`}
+                        className="py-2 flex items-center justify-between gap-2 group"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => quickSearch(entry.query, entry.scope)}
+                          className="flex items-center gap-2.5 text-left min-w-0 flex-1"
+                        >
+                          <Clock className="w-3.5 h-3.5 text-stone-400 shrink-0" />
+                          <span className="text-sm text-stone-800 dark:text-stone-200 group-hover:text-emerald-800 dark:group-hover:text-emerald-400 truncate">
+                            {entry.query}
+                          </span>
+                          {entry.scope !== 'all' && (
+                            <span className="text-[11px] font-mono text-stone-400 shrink-0">
+                              [{entry.scope === 'wiki-flora' ? 'Flora' : entry.scope === 'wiki-fauna' ? 'Fauna' : 'Survival'}]
+                            </span>
+                          )}
+                        </button>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="text-[11px] font-mono text-stone-400">
+                            {formatHistoryTime(entry.timestamp)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => removeSearchHistoryItem(entry.query)}
+                            aria-label={`Hapus riwayat ${entry.query}`}
+                            className="p-1 text-stone-400 hover:text-rose-600 dark:hover:text-rose-400"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              {/* Visit History Card */}
+              <div className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-950 p-5 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-sm font-semibold text-stone-900 dark:text-stone-100 flex items-center gap-2">
+                    <BookOpen className="w-4 h-4 text-emerald-800 dark:text-emerald-400" />
+                    Artikel Terakhir Dibaca
+                  </h2>
+                  {visitHistory.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={clearVisitHistory}
+                      className="inline-flex items-center gap-1 text-xs text-stone-500 hover:text-rose-700 dark:hover:text-rose-400"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      Bersihkan
+                    </button>
+                  )}
+                </div>
+
+                {visitHistory.length === 0 ? (
+                  <div className="space-y-2.5">
+                    <p className="text-xs text-stone-500 dark:text-stone-400">
+                      Artikel yang Anda buka akan tercatat di sini secara lokal agar mudah dibaca ulang. Contoh entri unggulan:
+                    </p>
+                    <div className="space-y-2">
+                      {['11101', '11881', '9181', '0002']
+                        .map((id) => ARTICLE_BY_ID.get(id))
+                        .filter((x): x is ArticleCatalogItem => Boolean(x))
+                        .map((sample) => (
+                          <button
+                            key={sample.id}
+                            type="button"
+                            onClick={() => openArticle(sample.id)}
+                            className="w-full text-left px-3.5 py-2.5 rounded-xl border border-stone-200/80 dark:border-stone-800 bg-stone-50/70 dark:bg-stone-900/60 hover:border-emerald-700 dark:hover:border-emerald-500 transition-colors"
+                          >
+                            <div className="text-sm font-medium text-stone-900 dark:text-stone-100">
+                              {sample.title}
+                              {sample.wikiMeta && (
+                                <span className="ml-2 text-xs italic font-normal text-emerald-800 dark:text-emerald-400">
+                                  ({sample.wikiMeta.latinName})
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-xs text-stone-500 dark:text-stone-400 mt-0.5 truncate">
+                              #{sample.id} · {sample.categoryName}
+                            </div>
+                          </button>
+                        ))}
+                    </div>
+                  </div>
+                ) : (
+                  <ul className="divide-y divide-stone-100 dark:divide-stone-900">
+                    {visitHistory.slice(0, 7).map((entry) => (
+                      <li
+                        key={`${entry.id}-${entry.timestamp}`}
+                        className="py-2 flex items-center justify-between gap-2 group"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => openArticle(entry.id)}
+                          className="text-left min-w-0 flex-1"
+                        >
+                          <div className="text-sm font-medium text-stone-800 dark:text-stone-200 group-hover:text-emerald-800 dark:group-hover:text-emerald-400 truncate">
+                            {entry.title}
+                            {entry.latinName && (
+                              <span className="ml-1.5 text-xs italic font-normal text-stone-500 dark:text-stone-400">
+                                ({entry.latinName})
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-xs text-stone-500 dark:text-stone-400 truncate">
+                            #{entry.id} · {entry.categoryName}
+                          </div>
+                        </button>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="text-[11px] font-mono text-stone-400">
+                            {formatHistoryTime(entry.timestamp)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => removeVisitHistoryItem(entry.id)}
+                            aria-label={`Hapus riwayat ${entry.title}`}
+                            className="p-1 text-stone-400 hover:text-rose-600 dark:hover:text-rose-400"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </section>
+          </div>
+        )}
+
+        {/* INTRO VIEW (Original Encyclopedia Showcase) */}
+        {view === 'intro' && (
           <div>
             {/* Hero Search Engine & Encyclopedia Gateway */}
             <section className="border-b border-stone-200 dark:border-stone-800 bg-[#FBF9F5] dark:bg-[#0F1412]">
@@ -599,7 +1141,7 @@ export default function App() {
                       </p>
                     </div>
                     <p className="text-sm sm:text-base text-stone-600 dark:text-stone-400 max-w-2xl leading-relaxed">
-                      Basis pengetahuan darurat, air bersih, pangan, pengobatan dasar, energi surya, radio komunikasi, dan kemandirian hidup off-grid dalam bahasa Indonesia. Dirancang agar tetap dapat dicari dan dipelajari tanpa koneksi internet.
+                      Basis pengetahuan darurat, air bersih, pangan, pengobatan dasar, energi surya, serta Atlas Wikipedia Flora (2.100 spesies) &amp; Fauna (2.100 spesies) berbahasa Indonesia dengan tautan silang internal dan dukungan 100% offline.
                     </p>
 
                     {/* Large Prominent Search Form */}
@@ -614,7 +1156,7 @@ export default function App() {
                             type="text"
                             value={heroQuery}
                             onChange={(e) => setHeroQuery(e.target.value)}
-                            placeholder="Cari topik survival (mis. pemurnian air, kompor roket, panel surya, P3K)..."
+                            placeholder="Cari topik survival atau spesies (mis. burung bangau, pemurnian air, kompor roket)..."
                             aria-label="Kolom pencarian pengetahuan offline"
                             className="w-full pl-12 pr-4 py-3.5 text-sm sm:text-base rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-800 dark:focus:ring-emerald-500 shadow-xs"
                           />
@@ -646,7 +1188,7 @@ export default function App() {
                       {/* Quick Search Suggestions */}
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-stone-500 dark:text-stone-400">
                         <span>Pencarian cepat:</span>
-                        {['Pemurnian Air', 'Kompor Roket', 'Panel Surya', 'Oralit', 'Radio VHF', 'Tumbuhan Liar'].map(
+                        {['Burung Bangau', 'Pemurnian Air', 'Kompor Roket', 'Anggrek Hitam', 'Oralit', 'Komodo'].map(
                           (term) => (
                             <button
                               key={term}
@@ -686,7 +1228,7 @@ export default function App() {
                       )}
                     </div>
                     <p className="mt-2 text-xs text-stone-500 dark:text-stone-400">
-                      Ilustrasi Arsip Lokal OSI (CC0 Public Domain) · Berjalan 100% tanpa internet
+                      Foto Studio Lokal OSI (Gambar Asli) · Berjalan 100% tanpa internet
                     </p>
                   </div>
                 </div>
@@ -791,15 +1333,15 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Daftar Lengkap 50 Kategori */}
+              {/* Pratinjau Kategori Pengetahuan (Survival + Atlas Wikipedia Flora & Fauna) */}
               <div className="pt-4">
                 <div className="flex flex-wrap items-end justify-between gap-4 pb-3 border-b border-stone-200 dark:border-stone-800 mb-6">
                   <div>
                     <h2 className="text-xl sm:text-2xl font-serif font-semibold text-stone-900 dark:text-stone-50">
-                      Daftar {CATEGORIES.length} Kategori Pengetahuan (30 Artikel / Kategori)
+                      Sorotan {CATEGORIES.length} Kategori (Survival &amp; Atlas Wikipedia Flora–Fauna)
                     </h2>
                     <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-0.5">
-                      Pilih kategori untuk membaca 30 artikel terstruktur mulai dari dasar hingga tingkat mahir.
+                      300 kategori panduan survival (30 artikel/kategori) ditambah 70 kategori Wikipedia Flora &amp; Fauna (60 artikel/kategori).
                     </p>
                   </div>
                   <button
@@ -807,19 +1349,22 @@ export default function App() {
                     onClick={() => navigateTo('categories')}
                     className="inline-flex items-center gap-1 text-xs sm:text-sm font-medium text-emerald-800 dark:text-emerald-400 hover:underline whitespace-nowrap"
                   >
-                    Lihat Tampilan Detail Kategori
+                    Lihat Semua {CATEGORIES.length} Kategori
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-                  {CATEGORIES.map((cat) => {
-                    const startId = (cat.id - 1) * 30 + 1;
+                  {[
+                    ...CATEGORIES.slice(0, 12),
+                    ...CATEGORIES.filter((c) => c.id >= 301 && c.id <= 306),
+                    ...CATEGORIES.filter((c) => c.id >= 336 && c.id <= 341),
+                  ].map((cat) => {
+                    const stats = CATEGORY_STATS.get(cat.id);
+                    const totalCount = stats?.count ?? 30;
                     let readyCount = 0;
-                    for (let n = startId; n < startId + 30; n++) {
-                      if (generatedArticles.has(String(n).padStart(4, '0'))) {
-                        readyCount++;
-                      }
+                    for (const it of stats?.items ?? []) {
+                      if (generatedArticles.has(it.id)) readyCount++;
                     }
                     return (
                       <button
@@ -833,10 +1378,10 @@ export default function App() {
                           <span>
                             {readyCount > 0 ? (
                               <span className="text-emerald-700 dark:text-emerald-400 font-medium">
-                                {readyCount}/30 siap
+                                {readyCount}/{totalCount} siap
                               </span>
                             ) : (
-                              '30 artikel'
+                              `${totalCount} artikel`
                             )}
                           </span>
                         </div>
@@ -844,7 +1389,7 @@ export default function App() {
                           {cat.name}
                         </div>
                         <div className="text-xs text-stone-500 dark:text-stone-400 mt-1 line-clamp-1">
-                          {cat.group}
+                          {cat.group} {cat.isWikiAtlas ? '· Wikipedia Atlas' : ''}
                         </div>
                       </button>
                     );
@@ -863,10 +1408,10 @@ export default function App() {
                 Klasifikasi Ensiklopedia
               </p>
               <h1 className="text-2xl sm:text-3xl font-serif font-semibold text-stone-900 dark:text-stone-50">
-                {CATEGORIES.length} Kategori Pengetahuan Survival Offline
+                {CATEGORIES.length} Kategori Pengetahuan &amp; Atlas Flora–Fauna Offline
               </h1>
               <p className="text-sm text-stone-600 dark:text-stone-400 mt-1">
-                Setiap kategori memuat tepat 30 judul artikel unik (total {ARTICLE_CATALOG.length.toLocaleString('id-ID')} artikel) dengan prioritas kondisi iklim tropis dan kepulauan Indonesia.
+                Memuat 300 kategori survival (30 artikel/kategori) dan 70 kategori Wikipedia Flora &amp; Fauna (60 artikel/kategori) — total {ARTICLE_CATALOG.length.toLocaleString('id-ID')} artikel unik.
               </p>
 
               {/* Group Filter Tabs */}
@@ -890,12 +1435,11 @@ export default function App() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {filteredCategories.map((cat) => {
-                const startId = (cat.id - 1) * 30 + 1;
+                const stats = CATEGORY_STATS.get(cat.id);
+                const totalCount = stats?.count ?? 30;
                 let readyCount = 0;
-                for (let n = startId; n < startId + 30; n++) {
-                  if (generatedArticles.has(String(n).padStart(4, '0'))) {
-                    readyCount++;
-                  }
+                for (const it of stats?.items ?? []) {
+                  if (generatedArticles.has(it.id)) readyCount++;
                 }
                 return (
                   <button
@@ -907,7 +1451,10 @@ export default function App() {
                     <div>
                       <div className="flex items-center justify-between gap-2 text-xs font-mono text-stone-500 dark:text-stone-400 tabular-nums">
                         <span>Kategori #{String(cat.id).padStart(2, '0')}</span>
-                        <span>{cat.group}</span>
+                        <span>
+                          {cat.group}
+                          {cat.isWikiAtlas ? ' · Wikipedia' : ''}
+                        </span>
                       </div>
                       <h2 className="text-lg font-serif font-semibold text-stone-900 dark:text-stone-100 mt-1.5">
                         {cat.name}
@@ -918,16 +1465,16 @@ export default function App() {
                     </div>
                     <div className="pt-3 border-t border-stone-100 dark:border-stone-900 flex items-center justify-between text-xs font-mono tabular-nums">
                       <span className="text-stone-500 dark:text-stone-400">
-                        ID {String(startId).padStart(4, '0')}–{String(startId + 29).padStart(4, '0')}
+                        ID {stats?.startId ?? '0001'}–{stats?.endId ?? '0030'}
                       </span>
                       <span
                         className={
-                          readyCount === 30
+                          readyCount >= totalCount
                             ? 'text-emerald-700 dark:text-emerald-400 font-semibold'
                             : 'text-stone-700 dark:text-stone-300'
                         }
                       >
-                        {readyCount} / 30 siap offline
+                        {readyCount} / {totalCount} siap offline
                       </span>
                     </div>
                   </button>
@@ -937,7 +1484,7 @@ export default function App() {
           </div>
         )}
 
-        {/* CATEGORY DETAIL VIEW (30 Articles in selected category) */}
+        {/* CATEGORY DETAIL VIEW */}
         {view === 'category-detail' && (
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-stone-200 dark:border-stone-800">
@@ -951,6 +1498,7 @@ export default function App() {
                 </button>
                 <div className="text-xs font-mono text-stone-500 dark:text-stone-400 tabular-nums">
                   Kategori #{String(activeCategory.id).padStart(2, '0')} · {activeCategory.group}
+                  {activeCategory.isWikiAtlas ? ' · Atlas Wikipedia (60 Spesies)' : ''}
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-serif font-semibold text-stone-900 dark:text-stone-50 mt-1">
                   {activeCategory.name}
@@ -973,7 +1521,7 @@ export default function App() {
                 }}
                 className="px-4 py-2.5 text-sm font-medium rounded-lg bg-emerald-900 dark:bg-emerald-600 text-white hover:bg-emerald-800 dark:hover:bg-emerald-500 disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
               >
-                Buat &amp; Validasi 30 Artikel Kategori Ini
+                Buat &amp; Validasi {activeCategoryArticles.length} Artikel Kategori Ini
               </button>
             </div>
 
@@ -1003,6 +1551,24 @@ export default function App() {
                 </h1>
               </div>
 
+              {/* Scope Filter Pills */}
+              <div className="flex flex-wrap gap-2">
+                {(Object.keys(SCOPE_LABELS) as SearchScope[]).map((sc) => (
+                  <button
+                    key={sc}
+                    type="button"
+                    onClick={() => setSearchScope(sc)}
+                    className={`px-3 py-1.5 text-xs font-medium rounded-full border transition-colors ${
+                      searchScope === sc
+                        ? 'border-emerald-800 bg-emerald-900 text-white dark:bg-emerald-600 dark:border-emerald-500'
+                        : 'border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800'
+                    }`}
+                  >
+                    {SCOPE_LABELS[sc]}
+                  </button>
+                ))}
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
                 <div className="md:col-span-5 relative">
                   <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -1010,7 +1576,12 @@ export default function App() {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Ketik kata kunci, ID artikel (mis. 0032), atau topik..."
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && searchQuery.trim()) {
+                        recordSearchHistory(searchQuery, searchScope);
+                      }
+                    }}
+                    placeholder="Ketik kata kunci, nama Latin, ID artikel (mis. 11101), atau topik..."
                     className="w-full pl-10 pr-4 py-2.5 text-sm rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-emerald-800"
                   />
                 </div>
@@ -1068,7 +1639,7 @@ export default function App() {
                     onChange={(e) => setOnlyGenerated(e.target.checked)}
                     className="rounded border-stone-300 text-emerald-800 focus:ring-emerald-700"
                   />
-                  <span>Hanya tampilkan artikel yang sudah memiliki isi lengkap 15 bagian</span>
+                  <span>Hanya tampilkan artikel yang sudah terindeks penuh di penyimpanan lokal</span>
                 </label>
 
                 <span className="font-mono tabular-nums">
@@ -1083,7 +1654,7 @@ export default function App() {
                   Tidak ada artikel yang cocok dengan kata kunci &ldquo;{searchQuery}&rdquo;.
                 </p>
                 <p className="text-sm text-stone-500 dark:text-stone-400 mt-1">
-                  Coba gunakan kata dasar bahasa Indonesia yang lebih umum atau ubah filter kategori.
+                  Coba gunakan kata dasar bahasa Indonesia atau nama Latin yang lebih umum, atau ubah filter cakupan.
                 </p>
               </div>
             ) : (
@@ -1106,20 +1677,34 @@ export default function App() {
                             : 'text-stone-500 dark:text-stone-400'
                         }
                       >
-                        {isGenerated ? 'Siap Offline (15 Bagian)' : `Katalog (Batch ${article.batchNumber})`}
+                        {isGenerated ? 'Siap Offline' : `Katalog (Batch ${article.batchNumber})`}
                       </span>
                     </div>
                     <h2 className="text-lg font-serif font-semibold text-stone-900 dark:text-stone-100 mt-1">
                       {article.title}
+                      {article.wikiMeta && (
+                        <span className="ml-2 text-sm italic font-normal text-emerald-800 dark:text-emerald-400">
+                          ({article.wikiMeta.latinName})
+                        </span>
+                      )}
                     </h2>
                     <p className="text-sm text-stone-600 dark:text-stone-400 mt-1 line-clamp-2">
                       {article.summary}
                     </p>
-                    {matchedFields.length > 0 && (
-                      <div className="text-xs text-stone-500 dark:text-stone-400 mt-2">
-                        Kecocokan: {matchedFields.join(', ')}
-                      </div>
-                    )}
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-stone-500 dark:text-stone-400 mt-2">
+                      {matchedFields.length > 0 && (
+                        <span>Kecocokan: {matchedFields.join(', ')}</span>
+                      )}
+                      {article.photoImage && (
+                        <span className="font-mono text-emerald-800 dark:text-emerald-400">
+                          · {article.photoOrigin ?? 'Gambar Asli'}
+                          {article.svgImage ? ' + SVG' : ''}
+                        </span>
+                      )}
+                      {article.wikiMeta && (
+                        <span>· Habitat: {article.wikiMeta.habitat}</span>
+                      )}
+                    </div>
                   </button>
                 ))}
               </div>
@@ -1537,6 +2122,11 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ item, isGenerated, onOpen }) 
         </div>
         <h3 className="text-base font-serif font-semibold text-stone-900 dark:text-stone-100 mt-2 group-hover:text-emerald-800 dark:group-hover:text-emerald-400 leading-snug">
           {item.title}
+          {item.wikiMeta && (
+            <span className="block text-xs italic font-normal text-emerald-800 dark:text-emerald-400 mt-0.5">
+              {item.wikiMeta.latinName}
+            </span>
+          )}
         </h3>
         <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 mt-1.5 line-clamp-2 leading-relaxed">
           {item.summary}
@@ -1544,7 +2134,7 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ item, isGenerated, onOpen }) 
       </div>
       <div className="flex items-center justify-between pt-3 border-t border-stone-100 dark:border-stone-900 text-xs text-stone-500 dark:text-stone-400">
         <span>
-          {item.difficulty} · Risiko {item.riskLevel}
+          {item.difficulty} · {item.photoImage && item.svgImage ? 'Foto + SVG' : item.photoImage ? 'Foto' : 'SVG'}
         </span>
         <span className="inline-flex items-center gap-1 text-emerald-800 dark:text-emerald-400 font-medium">
           <BookOpen className="w-3.5 h-3.5" />

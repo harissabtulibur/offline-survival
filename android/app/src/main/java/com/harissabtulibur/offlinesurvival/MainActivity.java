@@ -53,10 +53,30 @@ public class MainActivity extends AppCompatActivity {
             ) {
                 Uri uri = request.getUrl();
                 WebResourceResponse response = assetLoader.shouldInterceptRequest(uri);
-                if (response == null && "appassets.androidplatform.net".equals(uri.getHost())) {
+                String path = uri.getPath() != null ? uri.getPath().toLowerCase() : "";
+                if (response != null) {
+                    if (path.endsWith(".svg")) {
+                        response.setMimeType("image/svg+xml");
+                    } else if (path.endsWith(".jpg") || path.endsWith(".jpeg")) {
+                        response.setMimeType("image/jpeg");
+                    } else if (path.endsWith(".png")) {
+                        response.setMimeType("image/png");
+                    } else if (path.endsWith(".webp")) {
+                        response.setMimeType("image/webp");
+                    } else if (path.endsWith(".js") || path.endsWith(".mjs")) {
+                        response.setMimeType("application/javascript");
+                    } else if (path.endsWith(".css")) {
+                        response.setMimeType("text/css");
+                    } else if (path.endsWith(".json") || path.endsWith(".webmanifest")) {
+                        response.setMimeType("application/json");
+                    }
+                    return response;
+                }
+                boolean isStaticAsset = path.matches(".*\\.(svg|png|jpg|jpeg|webp|ico|js|mjs|css|json|webmanifest|woff2?)$");
+                if (!isStaticAsset && "appassets.androidplatform.net".equals(uri.getHost())) {
                     return assetLoader.shouldInterceptRequest(Uri.parse(APP_ORIGIN + "/index.html"));
                 }
-                return response;
+                return null;
             }
 
             @Override

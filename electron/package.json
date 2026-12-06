@@ -26,6 +26,9 @@
       "main.cjs",
       "dist/**/*"
     ],
+    "asarUnpack": [
+      "dist/src/**/*"
+    ],
     "win": {
       "target": [
         {

@@ -1,6 +1,6 @@
 import JSZip from 'jszip';
-import { ARTICLE_BY_ID, ARTICLE_CATALOG } from '../data/catalog';
-import { CATEGORIES, LOCAL_IMAGES } from '../data/categories';
+import { ARTICLE_BY_ID, ARTICLE_CATALOG, CATEGORY_STATS } from '../data/catalog';
+import { CATEGORIES, PHOTO_ASSET_INFO } from '../data/categories';
 import { ArticleSectionContent, BatchCheckpoint } from '../types/survival';
 import { escapeHtml } from './articleEngine';
 
@@ -128,6 +128,19 @@ a:hover { text-decoration: underline; }
 .osi-safety-box { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); padding: 16px 20px; border-radius: 8px; margin: 24px 0; }
 .osi-article img { max-width: 100%; border-radius: 8px; border: 1px solid var(--border); }
 figcaption { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.osi-wiki-link { color: var(--accent); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+.osi-wiki-infobox {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 14px;
+  margin: 18px 0 24px;
+}
+.osi-infobox-title { font-family: Georgia, serif; font-size: 18px; font-weight: 700; }
+.osi-infobox-latin { font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+.osi-wiki-infobox table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+.osi-wiki-infobox th, .osi-wiki-infobox td { text-align: left; padding: 6px 8px; border-top: 1px solid var(--border); vertical-align: top; }
+.osi-wiki-infobox th { width: 120px; color: var(--muted); font-weight: 600; }
 `;
 
 const STANDALONE_THEME_JS = `
@@ -224,19 +237,21 @@ export async function exportStandaloneOfflineZip(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#14532d"/><path d="M32 14l14 14-14 22-14-22z" fill="#fbf9f5"/></svg>`
   );
 
-  // Fetch all local bundled images so ZIP has complete offline image files
+  // Fetch all local bundled images (photos + SVG plates) so ZIP has complete offline image files
   const uniqueImages = Array.from(
-    new Set([LOCAL_IMAGES.hero, ...CATEGORIES.map((c) => c.localImage)])
+    new Set([...Object.keys(PHOTO_ASSET_INFO), ...CATEGORIES.map((c) => c.localImage)])
   );
   onProgress?.(15, `Mengemas seluruh gambar lokal offline (${uniqueImages.length} aset)...`);
-  const imageSourcesManifest: Record<string, { path: string; license: string; source: string }> = {};
+  const imageSourcesManifest: Record<string, { path: string; origin?: string; license: string; source: string }> = {};
   for (const imgPath of uniqueImages) {
     const filename = imgPath.split('/').pop()!;
+    const photoMeta = PHOTO_ASSET_INFO[imgPath];
     const matchingCat = CATEGORIES.find((c) => c.localImage === imgPath);
     imageSourcesManifest[filename] = {
       path: `assets/images/${filename}`,
-      license: matchingCat?.imageLicense ?? 'CC0 1.0 Public Domain',
-      source: matchingCat?.imageSource ?? 'Aset Dokumentasi Lapangan OFFLINE SURVIVAL INTERNET',
+      origin: photoMeta?.origin ?? 'Ilustrasi SVG',
+      license: photoMeta?.license ?? matchingCat?.imageLicense ?? 'CC0 1.0 Public Domain',
+      source: photoMeta?.source ?? matchingCat?.imageSource ?? 'Aset Dokumentasi Lapangan OFFLINE SURVIVAL INTERNET',
     };
     try {
       const resp = await fetch(imgPath);
@@ -283,7 +298,7 @@ export async function exportStandaloneOfflineZip(
   // Build category folders
   onProgress?.(45, `Membuat ${CATEGORIES.length} folder kategori...`);
   for (const cat of CATEGORIES) {
-    const items = ARTICLE_CATALOG.filter((a) => a.categoryId === cat.id);
+    const items = CATEGORY_STATS.get(cat.id)?.items ?? [];
     const listHtml = items
       .map((a) => {
         const isGen = articlesMap.has(a.id);
@@ -335,10 +350,10 @@ export async function exportStandaloneOfflineZip(
 
   // index.html, categories.html, search.html, about.html
   onProgress?.(85, 'Menyusun halaman utama, pencarian, dan direktori...');
-  const catCards = CATEGORIES.map(
-    (c) =>
-      `<div class="osi-card"><p class="osi-meta">Kategori ${c.id} · 30 Artikel</p><h3 style="margin:0 0 6px;font-size:16px;"><a href="categories/${c.slug}/index.html">${escapeHtml(c.name)}</a></h3><p style="margin:0;font-size:13px;color:var(--muted);">${escapeHtml(c.description)}</p></div>`
-  ).join('\n');
+  const catCards = CATEGORIES.map((c) => {
+    const cnt = CATEGORY_STATS.get(c.id)?.count ?? 30;
+    return `<div class="osi-card"><p class="osi-meta">Kategori ${c.id} · ${cnt} Artikel</p><h3 style="margin:0 0 6px;font-size:16px;"><a href="categories/${c.slug}/index.html">${escapeHtml(c.name)}</a></h3><p style="margin:0;font-size:13px;color:var(--muted);">${escapeHtml(c.description)}</p></div>`;
+  }).join('\n');
 
   const inlineSearchPayload = `<script src="assets/js/search.js"></script><script>osiInitSearch(${JSON.stringify(
     lightweightCatalog.map((a) => ({
@@ -385,8 +400,8 @@ export async function exportStandaloneOfflineZip(
     'categories.html',
     wrapStandalonePage(
       `${CATEGORIES.length} Kategori Pengetahuan`,
-      `<h1>${CATEGORIES.length} Kategori Pengetahuan Survival</h1>
-      <p>Total ${ARTICLE_CATALOG.length.toLocaleString('id-ID')} judul artikel terorganisir menjadi ${CATEGORIES.length} kategori (masing-masing 30 artikel).</p>
+      `<h1>${CATEGORIES.length} Kategori Pengetahuan Survival &amp; Ensiklopedia Flora-Fauna</h1>
+      <p>Total ${ARTICLE_CATALOG.length.toLocaleString('id-ID')} judul artikel terorganisir menjadi ${CATEGORIES.length} kategori (30 artikel per kategori survival dan 60 artikel per kategori Wikipedia Flora/Fauna).</p>
       <div class="osi-grid">${catCards}</div>`,
       ''
     )

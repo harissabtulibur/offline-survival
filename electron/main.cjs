@@ -7,7 +7,9 @@ const APP_NAME = 'OFFLINE SURVIVAL INTERNET';
 const DIST_DIR = fs.existsSync(path.join(__dirname, 'dist'))
   ? path.join(__dirname, 'dist')
   : path.join(__dirname, '..', 'dist');
-const ICON_PATH = path.join(__dirname, '..', 'build', 'icon.png');
+const ICON_PATH = fs.existsSync(path.join(__dirname, '..', 'build', 'icon.png'))
+  ? path.join(__dirname, '..', 'build', 'icon.png')
+  : path.join(DIST_DIR, 'pwa-512x512.png');
 const PREFERRED_PORT = 43210;
 
 const MIME_TYPES = {
@@ -34,19 +36,34 @@ function startStaticServer() {
   return new Promise((resolve, reject) => {
     const server = http.createServer((req, res) => {
       const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
-      const safePath = path.normalize(urlPath).replace(/^(\.\.[/\\])+/, '');
-      let filePath = path.join(DIST_DIR, safePath === '/' ? 'index.html' : safePath);
+      const cleaned = urlPath.replace(/^[/\\]+/, '');
+      const safePath = path.normalize(cleaned).replace(/^(\.\.[/\\])+/, '');
+      let filePath = path.join(DIST_DIR, safePath === '' || safePath === '.' ? 'index.html' : safePath);
 
+      const isStaticAsset = /\.(svg|png|jpg|jpeg|webp|ico|js|mjs|css|json|webmanifest|woff2?)$/i.test(safePath);
       if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+        if (isStaticAsset) {
+          res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+          res.end('Not Found');
+          return;
+        }
         filePath = path.join(DIST_DIR, 'index.html');
       }
 
-      const ext = path.extname(filePath).toLowerCase();
-      res.writeHead(200, {
-        'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
-        'Cache-Control': 'no-cache',
+      fs.readFile(filePath, (err, data) => {
+        if (err) {
+          res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+          res.end('Error loading asset');
+          return;
+        }
+        const ext = path.extname(filePath).toLowerCase();
+        res.writeHead(200, {
+          'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
+          'Content-Length': data.length,
+          'Cache-Control': 'no-cache',
+        });
+        res.end(data);
       });
-      fs.createReadStream(filePath).pipe(res);
     });
 
     server.on('error', (err) => {

@@ -1,5 +1,6 @@
 export type DifficultyLevel = 'Pemula' | 'Menengah' | 'Mahir';
 export type RiskLevel = 'Rendah' | 'Sedang' | 'Tinggi';
+export type PhotoOrigin = 'Gambar Asli' | 'Generate AI';
 
 export type DiagramType =
   | 'water-filter'
@@ -22,6 +23,22 @@ export interface ReferenceSource {
   note: string;
 }
 
+export interface WikiSpeciesMeta {
+  commonName: string;
+  latinName: string;
+  kingdom: 'Plantae' | 'Animalia';
+  divisionOrPhylum: string;
+  className: string;
+  order: string;
+  family: string;
+  genus: string;
+  habitat: string;
+  distribution: string;
+  conservationStatus: string;
+  identifyingTraits: string;
+  ecologyAndRole: string;
+}
+
 export interface CategoryMeta {
   id: number;
   name: string;
@@ -33,10 +50,11 @@ export interface CategoryMeta {
   imageLicense: string;
   diagramType: DiagramType;
   requiresSafetyNotice: boolean;
+  isWikiAtlas?: boolean;
 }
 
 export interface ArticleCatalogItem {
-  id: string; // "0001" .. "6000"
+  id: string; // "0001" .. "13200"
   numericId: number;
   categoryId: number;
   categoryName: string;
@@ -47,9 +65,14 @@ export interface ArticleCatalogItem {
   difficulty: DifficultyLevel;
   riskLevel: RiskLevel;
   keywords: string[];
-  batchNumber: number; // 1 .. 200
+  batchNumber: number; // 1 .. 370 (matches categoryId)
   diagramType: DiagramType;
   localImage: string;
+  svgImage?: string;
+  photoImage?: string;
+  photoOrigin?: PhotoOrigin;
+  photoSource?: string;
+  wikiMeta?: WikiSpeciesMeta;
 }
 
 export interface ArticleSectionContent {
@@ -82,6 +105,15 @@ export interface ArticleSectionContent {
     source: string;
     license: string;
   };
+  photo?: {
+    imagePath: string;
+    origin: PhotoOrigin;
+    source: string;
+    license: string;
+    caption: string;
+  };
+  svgPlatePath?: string;
+  wikiMeta?: WikiSpeciesMeta;
   references: ReferenceSource[];
   relatedArticleIds: string[];
   htmlBody: string;

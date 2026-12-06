@@ -1,19 +1,61 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  Camera,
   CheckCircle2,
   FilePlus2,
   Printer,
   ShieldAlert,
+  Sparkles,
 } from 'lucide-react';
-import { ARTICLE_BY_ID, ARTICLE_CATALOG } from '../data/catalog';
+import { ARTICLE_BY_ID, ARTICLE_CATALOG, CATEGORY_STATS } from '../data/catalog';
 import { CATEGORIES } from '../data/categories';
 import { getRelatedRecommendations } from '../services/searchEngine';
+import { findWikiSegments } from '../services/wikiLinker';
 import { ArticleCatalogItem, ArticleSectionContent } from '../types/survival';
 import { TechnicalDiagram } from './TechnicalDiagram';
+
+interface WikiLinkedTextProps {
+  text: string;
+  currentArticleId: string;
+  onSelectArticle: (id: string) => void;
+  maxLinks?: number;
+}
+
+const WikiLinkedText: React.FC<WikiLinkedTextProps> = ({
+  text,
+  currentArticleId,
+  onSelectArticle,
+  maxLinks = 5,
+}) => {
+  const segments = useMemo(
+    () => findWikiSegments(text, currentArticleId, maxLinks),
+    [text, currentArticleId, maxLinks]
+  );
+
+  return (
+    <>
+      {segments.map((seg, idx) =>
+        seg.type === 'text' ? (
+          <React.Fragment key={idx}>{seg.text}</React.Fragment>
+        ) : (
+          <button
+            key={idx}
+            type="button"
+            onClick={() => onSelectArticle(seg.articleId)}
+            title={`Buka artikel #${seg.articleId}: ${seg.title} (${seg.categoryName})`}
+            className="inline text-left font-medium text-emerald-800 dark:text-emerald-400 underline decoration-dotted decoration-emerald-600/70 dark:decoration-emerald-400/70 underline-offset-4 hover:decoration-solid hover:text-emerald-950 dark:hover:text-emerald-300 transition-colors cursor-pointer"
+          >
+            {seg.text}
+          </button>
+        )
+      )}
+    </>
+  );
+};
 
 interface ArticleReaderProps {
   catalogItem: ArticleCatalogItem;
@@ -35,10 +77,24 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
   onGenerateBatch,
 }) => {
   const [imgFailed, setImgFailed] = useState(false);
+  const [svgFailed, setSvgFailed] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+    setSvgFailed(false);
+  }, [catalogItem.id, catalogItem.localImage, catalogItem.photoImage, catalogItem.svgImage]);
 
   const category = CATEGORIES.find((c) => c.id === catalogItem.categoryId)!;
   const related = getRelatedRecommendations(catalogItem, 5);
+  const batchArticleCount = CATEGORY_STATS.get(catalogItem.categoryId)?.count ?? 30;
+  const wiki = content?.wikiMeta ?? catalogItem.wikiMeta;
+  const photoPath = content?.photo?.imagePath ?? catalogItem.photoImage;
+  const photoOrigin = content?.photo?.origin ?? catalogItem.photoOrigin;
+  const photoSource = content?.photo?.source ?? catalogItem.photoSource;
+  const svgPlatePath = content?.svgPlatePath ?? catalogItem.svgImage;
+  const primaryImage = photoPath ?? catalogItem.localImage;
+  const hasDualImages = Boolean(photoPath && svgPlatePath);
 
   const prevId =
     catalogItem.numericId > 1
@@ -142,36 +198,179 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
           </h1>
 
           <p className="text-base sm:text-lg text-stone-700 dark:text-stone-300 leading-relaxed mb-6">
-            {catalogItem.summary}
+            <WikiLinkedText
+              text={catalogItem.summary}
+              currentArticleId={catalogItem.id}
+              onSelectArticle={onSelectArticle}
+              maxLinks={3}
+            />
           </p>
 
-          {/* Local Hero Image with Resilient Fallback */}
-          <figure className="mb-8">
-            <div className="overflow-hidden rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-900 aspect-[16/9] relative">
-              {!imgFailed ? (
-                <img
-                  src={catalogItem.localImage}
-                  alt={catalogItem.title}
-                  referrerPolicy="no-referrer"
-                  onError={() => setImgFailed(true)}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-stone-100 dark:bg-stone-900">
-                  <BookOpen className="w-10 h-10 text-stone-400 mb-2" />
-                  <p className="text-sm font-medium text-stone-700 dark:text-stone-300">
-                    {catalogItem.title}
-                  </p>
-                  <p className="text-xs text-stone-500 mt-1">
-                    Ilustrasi Arsip Lokal · {category.name}
+          {/* Wikipedia-Style Infobox for Flora & Fauna Species */}
+          {wiki && (
+            <aside className="mb-8 rounded-xl border border-stone-300 dark:border-stone-700 bg-stone-50 dark:bg-stone-900/90 overflow-hidden shadow-xs">
+              <div className="px-5 py-3.5 bg-emerald-900/10 dark:bg-emerald-950/60 border-b border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="text-xs font-mono uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
+                    Ensiklopedia {wiki.kingdom === 'Plantae' ? 'Botani Nusantara' : 'Zoologi Nusantara'}
+                  </div>
+                  <h2 className="text-lg sm:text-xl font-serif font-semibold text-stone-900 dark:text-stone-50">
+                    {wiki.commonName}
+                  </h2>
+                  <p className="text-sm italic text-stone-600 dark:text-stone-400 font-serif">
+                    {wiki.latinName}
                   </p>
                 </div>
+                {photoOrigin && (
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium ${
+                      photoOrigin === 'Gambar Asli'
+                        ? 'bg-emerald-900 text-white dark:bg-emerald-600'
+                        : 'bg-amber-800 text-white dark:bg-amber-700'
+                    }`}
+                  >
+                    {photoOrigin === 'Gambar Asli' ? (
+                      <Camera className="w-3.5 h-3.5" />
+                    ) : (
+                      <Sparkles className="w-3.5 h-3.5" />
+                    )}
+                    {photoOrigin}
+                  </span>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-12">
+                {photoPath && !imgFailed && (
+                  <div className="md:col-span-5 border-b md:border-b-0 md:border-r border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-950">
+                    <img
+                      src={photoPath}
+                      alt={wiki.commonName}
+                      referrerPolicy="no-referrer"
+                      onError={() => setImgFailed(true)}
+                      className="w-full h-56 md:h-full object-cover"
+                    />
+                  </div>
+                )}
+                <div className={photoPath && !imgFailed ? 'md:col-span-7 p-4' : 'md:col-span-12 p-4'}>
+                  <dl className="divide-y divide-stone-200/80 dark:divide-stone-800 text-xs sm:text-sm">
+                    <div className="py-1.5 grid grid-cols-3 gap-2">
+                      <dt className="font-medium text-stone-500 dark:text-stone-400">Kerajaan</dt>
+                      <dd className="col-span-2 text-stone-900 dark:text-stone-100">{wiki.kingdom}</dd>
+                    </div>
+                    <div className="py-1.5 grid grid-cols-3 gap-2">
+                      <dt className="font-medium text-stone-500 dark:text-stone-400">Divisi / Filum</dt>
+                      <dd className="col-span-2 text-stone-900 dark:text-stone-100">{wiki.divisionOrPhylum}</dd>
+                    </div>
+                    <div className="py-1.5 grid grid-cols-3 gap-2">
+                      <dt className="font-medium text-stone-500 dark:text-stone-400">Kelas / Ordo</dt>
+                      <dd className="col-span-2 text-stone-900 dark:text-stone-100">
+                        {wiki.className} · {wiki.order}
+                      </dd>
+                    </div>
+                    <div className="py-1.5 grid grid-cols-3 gap-2">
+                      <dt className="font-medium text-stone-500 dark:text-stone-400">Famili · Genus</dt>
+                      <dd className="col-span-2 text-stone-900 dark:text-stone-100">
+                        {wiki.family} · <em>{wiki.genus}</em>
+                      </dd>
+                    </div>
+                    <div className="py-1.5 grid grid-cols-3 gap-2">
+                      <dt className="font-medium text-stone-500 dark:text-stone-400">Habitat</dt>
+                      <dd className="col-span-2 text-stone-900 dark:text-stone-100">{wiki.habitat}</dd>
+                    </div>
+                    <div className="py-1.5 grid grid-cols-3 gap-2">
+                      <dt className="font-medium text-stone-500 dark:text-stone-400">Sebaran</dt>
+                      <dd className="col-span-2 text-stone-900 dark:text-stone-100">{wiki.distribution}</dd>
+                    </div>
+                    <div className="py-1.5 grid grid-cols-3 gap-2">
+                      <dt className="font-medium text-stone-500 dark:text-stone-400">Ciri Utama</dt>
+                      <dd className="col-span-2 text-stone-900 dark:text-stone-100">{wiki.identifyingTraits}</dd>
+                    </div>
+                    <div className="pt-1.5 grid grid-cols-3 gap-2">
+                      <dt className="font-medium text-stone-500 dark:text-stone-400">Konservasi</dt>
+                      <dd className="col-span-2 font-medium text-emerald-900 dark:text-emerald-400">
+                        {wiki.conservationStatus}
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
+              {photoSource && (
+                <div className="px-4 py-2 text-[11px] text-stone-500 dark:text-stone-400 border-t border-stone-200 dark:border-stone-800 bg-stone-100/70 dark:bg-stone-950/60">
+                  Sumber Visual: {photoSource} · Lisensi: CC0 1.0 Public Domain
+                </div>
               )}
-            </div>
-            <figcaption className="mt-2 text-xs text-stone-500 dark:text-stone-400">
-              Gambar Utama: {category.imageSource} · Lisensi: {category.imageLicense}
-            </figcaption>
-          </figure>
+            </aside>
+          )}
+
+          {/* Dual Media Documentation (Photo/AI Image + Preserved SVG Plate) */}
+          <div className={`mb-8 grid gap-4 ${hasDualImages && !wiki ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'}`}>
+            {!wiki && (
+              <figure>
+                <div className="overflow-hidden rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-900 aspect-[16/9] relative">
+                  {!imgFailed ? (
+                    <img
+                      src={primaryImage}
+                      alt={catalogItem.title}
+                      referrerPolicy="no-referrer"
+                      onError={() => setImgFailed(true)}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-stone-100 dark:bg-stone-900">
+                      <BookOpen className="w-10 h-10 text-stone-400 mb-2" />
+                      <p className="text-sm font-medium text-stone-700 dark:text-stone-300">
+                        {catalogItem.title}
+                      </p>
+                      <p className="text-xs text-stone-500 mt-1">
+                        Ilustrasi Arsip Lokal · {category.name}
+                      </p>
+                    </div>
+                  )}
+                  {photoOrigin && (
+                    <span
+                      className={`absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium shadow-xs ${
+                        photoOrigin === 'Gambar Asli'
+                          ? 'bg-emerald-900/95 text-white'
+                          : 'bg-amber-800/95 text-white'
+                      }`}
+                    >
+                      {photoOrigin === 'Gambar Asli' ? (
+                        <Camera className="w-3 h-3" />
+                      ) : (
+                        <Sparkles className="w-3 h-3" />
+                      )}
+                      {photoOrigin}
+                    </span>
+                  )}
+                </div>
+                <figcaption className="mt-2 text-xs text-stone-500 dark:text-stone-400">
+                  {photoSource
+                    ? `Sumber Gambar: ${photoSource} · Lisensi: CC0 1.0 Public Domain`
+                    : `Pelat Ilustrasi: ${category.imageSource} · Lisensi: ${category.imageLicense}`}
+                </figcaption>
+              </figure>
+            )}
+
+            {/* Preserved SVG Plate whenever an article has both Photo + SVG (or Wiki + SVG) */}
+            {svgPlatePath && (photoPath || wiki) && !svgFailed && (
+              <figure>
+                <div className="overflow-hidden rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-900 aspect-[16/9] relative">
+                  <img
+                    src={svgPlatePath}
+                    alt={`Pelat Ilustrasi SVG ${catalogItem.title}`}
+                    onError={() => setSvgFailed(true)}
+                    className="w-full h-full object-cover"
+                  />
+                  <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium bg-stone-900/85 text-stone-100">
+                    Ilustrasi Vektor SVG
+                  </span>
+                </div>
+                <figcaption className="mt-2 text-xs text-stone-500 dark:text-stone-400">
+                  Gambar 2 (Pelat SVG Offline): {category.imageSource} · Lisensi: {category.imageLicense}
+                </figcaption>
+              </figure>
+            )}
+          </div>
 
           {/* If not yet generated in batch storage, show transparent status & 1-click generation */}
           {!content ? (
@@ -183,7 +382,7 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
                     Artikel Ini Terdaftar di Katalog Master (Batch {catalogItem.batchNumber})
                   </h2>
                   <p className="text-sm text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">
-                    Judul dan deskripsi lengkap telah terindeks pada basis data {ARTICLE_CATALOG.length.toLocaleString('id-ID')} artikel. Untuk menghemat ruang awal dan menjaga sistem generasi bertahap (30 artikel per batch), isi HTML penuh 15 bagian untuk artikel ini belum digenerasi ke penyimpanan lokal Anda.
+                    Judul dan deskripsi lengkap telah terindeks pada basis data {ARTICLE_CATALOG.length.toLocaleString('id-ID')} artikel. Klik tombol di bawah untuk mengompilasi 12 bagian lengkap artikel ini ke penyimpanan offline lokal Anda.
                   </p>
                 </div>
               </div>
@@ -203,7 +402,7 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
                   onClick={handleGenerateThisBatch}
                   className="px-4 py-2.5 text-sm font-medium rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-950 text-stone-900 dark:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-50 transition-colors whitespace-nowrap"
                 >
-                  Buat Sekaligus Batch {catalogItem.batchNumber} (30 Artikel)
+                  Buat Sekaligus Batch {catalogItem.batchNumber} ({batchArticleCount} Artikel)
                 </button>
               </div>
             </div>
@@ -232,11 +431,18 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
               {/* 1. Tujuan Pembelajaran */}
               <section id="tujuan" className="pt-2 border-t border-stone-200 dark:border-stone-800">
                 <h2 className="text-xl font-serif font-semibold text-stone-900 dark:text-stone-50 mb-3">
-                  01. Tujuan Pembelajaran
+                  {wiki ? '01. Ringkasan Spesies & Tujuan Kajian' : '01. Tujuan Pembelajaran'}
                 </h2>
                 <ul className="list-disc pl-5 space-y-2 text-[15px]">
                   {content.learningObjectives.map((obj, idx) => (
-                    <li key={idx}>{obj}</li>
+                    <li key={idx}>
+                      <WikiLinkedText
+                        text={obj}
+                        currentArticleId={catalogItem.id}
+                        onSelectArticle={onSelectArticle}
+                        maxLinks={3}
+                      />
+                    </li>
                   ))}
                 </ul>
               </section>
@@ -244,7 +450,7 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
               {/* 2. Peralatan & Bahan */}
               <section id="peralatan" className="pt-4 border-t border-stone-200 dark:border-stone-800">
                 <h2 className="text-xl font-serif font-semibold text-stone-900 dark:text-stone-50 mb-3">
-                  02. Daftar Peralatan dan Bahan yang Dibutuhkan
+                  {wiki ? '02. Taksonomi, Habitat, dan Data Lapangan' : '02. Daftar Peralatan dan Bahan yang Dibutuhkan'}
                 </h2>
                 <ul className="list-disc pl-5 space-y-2 text-[15px]">
                   {content.toolsAndMaterials.map((item, idx) => (
@@ -256,11 +462,18 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
               {/* 3. Penjelasan Dasar */}
               <section id="dasar" className="pt-4 border-t border-stone-200 dark:border-stone-800">
                 <h2 className="text-xl font-serif font-semibold text-stone-900 dark:text-stone-50 mb-3">
-                  03. Penjelasan Dasar
+                  {wiki ? '03. Deskripsi Ilmiah, Morfologi, dan Ekologi' : '03. Penjelasan Dasar'}
                 </h2>
                 <div className="space-y-4 text-[15px] sm:text-base">
                   {content.basicExplanation.map((para, idx) => (
-                    <p key={idx}>{para}</p>
+                    <p key={idx}>
+                      <WikiLinkedText
+                        text={para}
+                        currentArticleId={catalogItem.id}
+                        onSelectArticle={onSelectArticle}
+                        maxLinks={5}
+                      />
+                    </p>
                   ))}
                 </div>
               </section>
@@ -268,7 +481,7 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
               {/* 4. Langkah-Langkah Pelaksanaan */}
               <section id="langkah" className="pt-4 border-t border-stone-200 dark:border-stone-800">
                 <h2 className="text-xl font-serif font-semibold text-stone-900 dark:text-stone-50 mb-4">
-                  04. Langkah-Langkah Pelaksanaan
+                  {wiki ? '04. Panduan Identifikasi & Pengamatan Lapangan' : '04. Langkah-Langkah Pelaksanaan'}
                 </h2>
                 <ol className="space-y-4">
                   {content.executionSteps.map((step) => (
@@ -283,7 +496,12 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
                         {step.heading}
                       </h3>
                       <p className="text-sm sm:text-[15px] text-stone-700 dark:text-stone-300">
-                        {step.detail}
+                        <WikiLinkedText
+                          text={step.detail}
+                          currentArticleId={catalogItem.id}
+                          onSelectArticle={onSelectArticle}
+                          maxLinks={3}
+                        />
                       </p>
                     </li>
                   ))}
@@ -297,7 +515,14 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
                 </h2>
                 <ul className="list-disc pl-5 space-y-2 text-[15px]">
                   {content.alternativeMethods.map((m, idx) => (
-                    <li key={idx}>{m}</li>
+                    <li key={idx}>
+                      <WikiLinkedText
+                        text={m}
+                        currentArticleId={catalogItem.id}
+                        onSelectArticle={onSelectArticle}
+                        maxLinks={3}
+                      />
+                    </li>
                   ))}
                 </ul>
               </section>
@@ -309,7 +534,14 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
                 </h2>
                 <ul className="list-disc pl-5 space-y-2 text-[15px]">
                   {content.realWorldExamples.map((ex, idx) => (
-                    <li key={idx}>{ex}</li>
+                    <li key={idx}>
+                      <WikiLinkedText
+                        text={ex}
+                        currentArticleId={catalogItem.id}
+                        onSelectArticle={onSelectArticle}
+                        maxLinks={3}
+                      />
+                    </li>
                   ))}
                 </ul>
               </section>
@@ -354,7 +586,14 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
                 </h2>
                 <ul className="list-disc pl-5 space-y-2 text-[15px]">
                   {content.indonesiaTips.map((tip, idx) => (
-                    <li key={idx}>{tip}</li>
+                    <li key={idx}>
+                      <WikiLinkedText
+                        text={tip}
+                        currentArticleId={catalogItem.id}
+                        onSelectArticle={onSelectArticle}
+                        maxLinks={3}
+                      />
+                    </li>
                   ))}
                 </ul>
               </section>

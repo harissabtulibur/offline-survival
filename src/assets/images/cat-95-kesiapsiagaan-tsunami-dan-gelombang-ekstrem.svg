@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Evakuasi Vertikal, Bukit Aman & Perlindungan Pesisir">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Evakuasi Vertikal, Bukit Aman &amp; Perlindungan Pesisir">
   <rect width="800" height="450" fill="#e0f2fe"/>
   <rect x="18" y="18" width="764" height="414" rx="14" fill="#fbf9f5" stroke="#0369a1" stroke-opacity="0.35" stroke-width="2"/>
   <g stroke="#0369a1" stroke-opacity="0.07" stroke-width="1">
@@ -8,7 +8,7 @@
     <line x1="690" y1="90" x2="690" y2="360"/>
   </g>
   <text x="42" y="54" font-size="12" font-family="monospace" font-weight="bold" fill="#0369a1">PELAT TEKNIS ARSIP #95 · TSUNAMI · OFFLINE SURVIVAL INTERNET</text>
-  <text x="42" y="76" font-size="19" font-family="Georgia, serif" font-weight="bold" fill="#1c1917">Evakuasi Vertikal, Bukit Aman & Perlindungan Pesisir</text>
+  <text x="42" y="76" font-size="19" font-family="Georgia, serif" font-weight="bold" fill="#1c1917">Evakuasi Vertikal, Bukit Aman &amp; Perlindungan Pesisir</text>
   <polygon points="245,130 345,295 145,295" fill="#0369a1" fill-opacity="0.15" stroke="#0369a1" stroke-width="3"/>
       <text x="245" y="245" text-anchor="middle" font-size="28" font-family="monospace" font-weight="bold" fill="#0369a1">!</text>
       <rect x="385" y="145" width="265" height="145" rx="10" fill="#fff" stroke="#0369a1" stroke-width="2.5"/>

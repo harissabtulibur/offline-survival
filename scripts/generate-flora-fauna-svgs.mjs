@@ -2,7 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const rootDir = path.resolve(import.meta.dirname, '..');
-const catFile = fs.readFileSync(path.join(rootDir, 'src', 'data', 'categoriesFloraFauna.ts'), 'utf8');
+const catFile =
+  fs.readFileSync(path.join(rootDir, 'src', 'data', 'categoriesFloraFauna.ts'), 'utf8') +
+  '\n' +
+  fs.readFileSync(path.join(rootDir, 'src', 'data', 'categoriesFloraFauna2.ts'), 'utf8') +
+  '\n' +
+  fs.readFileSync(path.join(rootDir, 'src', 'data', 'categoriesWikiFloraFauna.ts'), 'utf8');
 const outDir = path.join(rootDir, 'src', 'assets', 'images');
 
 function escapeXml(str) {

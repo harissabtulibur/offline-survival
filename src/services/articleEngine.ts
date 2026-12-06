@@ -5,6 +5,7 @@ import {
   ArticleSectionContent,
   ValidationResult,
 } from '../types/survival';
+import { injectWikiLinksHtml } from './wikiLinker';
 
 interface CategoryKnowledgeTemplate {
   toolsBase: string[];
@@ -568,28 +569,88 @@ export function compileArticleContent(
   const tpl = getCategoryTemplate(item.categoryId);
   const refs = getReferencesForCategory(item.categoryId);
   const relatedIds = buildRelatedArticleIds(item);
+  const wiki = item.wikiMeta;
+  const isCompanionWiki =
+    Boolean(wiki) &&
+    (item.title.startsWith('Ekologi, Persebaran') || item.title.startsWith('Habitat, Perilaku'));
 
-  const learningObjectives = [
-    `Memahami prinsip ilmiah dan teknis dasar di balik "${item.title}" secara akurat.`,
-    `Mampu menyiapkan bahan dan peralatan lokal Indonesia yang dibutuhkan untuk menerapkan metode ini secara mandiri.`,
-    `Menguasai urutan langkah pelaksanaan yang aman, beserta metode alternatif ketika alat standar tidak tersedia.`,
-    `Mengenali kesalahan umum, potensi bahaya, dan tindakan keselamatan wajib pada kategori ${cat.name}.`,
-  ];
+  const learningObjectives = wiki
+    ? [
+        `Mengenali taksonomi ilmiah ${wiki.commonName} (${wiki.latinName}) dalam famili ${wiki.family}, ordo ${wiki.order}, kelas ${wiki.className}.`,
+        `Mengidentifikasi ciri morfologi kunci di lapangan: ${wiki.identifyingTraits}.`,
+        `Memahami habitat alami (${wiki.habitat}) dan wilayah sebaran di ${wiki.distribution}.`,
+        `Menerapkan kesadaran status konservasi (${wiki.conservationStatus}) dan etika pelestarian keanekaragaman hayati Nusantara.`,
+      ]
+    : [
+        `Memahami prinsip ilmiah dan teknis dasar di balik "${item.title}" secara akurat.`,
+        `Mampu menyiapkan bahan dan peralatan lokal Indonesia yang dibutuhkan untuk menerapkan metode ini secara mandiri.`,
+        `Menguasai urutan langkah pelaksanaan yang aman, beserta metode alternatif ketika alat standar tidak tersedia.`,
+        `Mengenali kesalahan umum, potensi bahaya, dan tindakan keselamatan wajib pada kategori ${cat.name}.`,
+      ];
 
-  const toolsAndMaterials = [
-    ...tpl.toolsBase,
-    `Kata kunci materi terkait di lapangan: ${item.keywords.join(', ')}`,
-  ];
+  const toolsAndMaterials = wiki
+    ? [
+        `Klasifikasi Taksonomi: Kerajaan ${wiki.kingdom} · Divisi/Filum ${wiki.divisionOrPhylum} · Kelas ${wiki.className} · Ordo ${wiki.order} · Famili ${wiki.family} · Genus ${wiki.genus}`,
+        `Habitat Alami Utama: ${wiki.habitat}`,
+        `Sebaran Geografis: ${wiki.distribution}`,
+        `Status Konservasi: ${wiki.conservationStatus}`,
+        `Peralatan Pengamatan Lapangan: ${tpl.toolsBase[0]} & ${tpl.toolsBase[1]}`,
+      ]
+    : [
+        ...tpl.toolsBase,
+        `Kata kunci materi terkait di lapangan: ${item.keywords.join(', ')}`,
+      ];
 
-  const basicExplanation = [
-    item.summary,
-    tpl.basicPrinciple,
-    `Artikel ini disusun untuk tingkat ${item.difficulty.toLowerCase()} dengan klasifikasi kewaspadaan risiko ${item.riskLevel.toLowerCase()}, memprioritaskan kondisi geografis dan ketersediaan bahan di Indonesia serta Asia Tenggara.`,
-  ];
+  const basicExplanation = wiki
+    ? isCompanionWiki
+      ? [
+          item.summary,
+          `Dalam kajian ekologi Nusantara, ${wiki.commonName} (${wiki.latinName}) menempati relung penting pada ${wiki.habitat}. Spesies anggota famili ${wiki.family} ini ${wiki.ecologyAndRole}.`,
+          `Secara morfologi lapangan, identifikasi akurat didasarkan pada karakter utama: ${wiki.identifyingTraits}. Wilayah persebarannya mencakup ${wiki.distribution} dengan status ${wiki.conservationStatus}.`,
+        ]
+      : [
+          item.summary,
+          `${wiki.commonName} memiliki nama ilmiah ${wiki.latinName} (Genus ${wiki.genus}, Famili ${wiki.family}, Ordo ${wiki.order}, Kelas ${wiki.className}, Divisi/Filum ${wiki.divisionOrPhylum}). Ciri pembeda utamanya adalah ${wiki.identifyingTraits}.`,
+          `Habitat utamanya berada di ${wiki.habitat} dengan jangkauan persebaran alami meliputi ${wiki.distribution}. Dari sisi ekologi dan interaksi manusia, spesies ini ${wiki.ecologyAndRole} serta menyandang status konservasi ${wiki.conservationStatus}.`,
+        ]
+    : [
+        item.summary,
+        tpl.basicPrinciple,
+        `Artikel ini disusun untuk tingkat ${item.difficulty.toLowerCase()} dengan klasifikasi kewaspadaan risiko ${item.riskLevel.toLowerCase()}, memprioritaskan kondisi geografis dan ketersediaan bahan di Indonesia serta Asia Tenggara.`,
+      ];
 
-  const executionSteps = tpl.stepsTemplates(item);
+  const executionSteps = wiki
+    ? [
+        {
+          stepNumber: 1,
+          heading: 'Identifikasi Taksonomi & Morfologi Lapangan',
+          detail: `Cocokkan spesimen ${wiki.commonName} (${wiki.latinName}) melalui ciri khas: ${wiki.identifyingTraits}. Pastikan tidak tertukar dengan spesies kerabat dalam famili ${wiki.family}.`,
+        },
+        {
+          stepNumber: 2,
+          heading: 'Verifikasi Habitat & Zona Biogeografi',
+          detail: `Periksa kesesuaian lokasi pengamatan dengan habitat alaminya (${wiki.habitat}) pada wilayah sebaran ${wiki.distribution}.`,
+        },
+        {
+          stepNumber: 3,
+          heading: 'Penilaian Peran Ekologi & Etika Interaksi',
+          detail: `Pahami bahwa ${wiki.commonName} ${wiki.ecologyAndRole}. Hormati status konservasi (${wiki.conservationStatus}) dan hindari perusakan habitat maupun pengambilan liar.`,
+        },
+        {
+          stepNumber: 4,
+          heading: 'Pencatatan Arsip & Pemantauan Komunitas',
+          detail: `Catat tanggal, koordinat lokal, kondisi cuaca, serta interaksi dengan spesies lain sebagai kontribusi sains warga bagi pelestarian alam Indonesia.`,
+        },
+      ]
+    : tpl.stepsTemplates(item);
+
   const alternativeMethods = tpl.altMethods(item);
-  const realWorldExamples = tpl.realExamples(item);
+  const realWorldExamples = wiki
+    ? [
+        `Dokumentasi lapangan ${wiki.commonName} (${wiki.latinName}) di kawasan ${wiki.distribution} membantu tim pemantauan desa, peneliti, dan pelajar mengenali kekayaan biodiversitas lokal secara offline.`,
+        `Pengelolaan ruang hidup berbasis masyarakat di sekitar ${wiki.habitat} memastikan keberlanjutan populasi ${wiki.commonName} (${wiki.conservationStatus}).`,
+      ]
+    : tpl.realExamples(item);
   const mistakesToAvoid = tpl.mistakes(item);
   const safetyWarnings = tpl.safetyWarnings(item);
   const indonesiaTips = tpl.indonesiaTips(item);
@@ -602,6 +663,18 @@ export function compileArticleContent(
     license: cat.imageLicense,
   };
 
+  const photo = item.photoImage && item.photoOrigin && item.photoSource
+    ? {
+        imagePath: item.photoImage,
+        origin: item.photoOrigin,
+        source: item.photoSource,
+        license: 'CC0 1.0 Public Domain',
+        caption: `${item.photoOrigin}: ${item.title} — ${item.photoSource}`,
+      }
+    : undefined;
+
+  const svgPlatePath = item.svgImage;
+
   const relatedLinksHtml = relatedIds
     .map((rid) => {
       const rel = ARTICLE_BY_ID.get(rid);
@@ -610,46 +683,89 @@ export function compileArticleContent(
     })
     .join('\n');
 
+  const infoboxHtml = wiki
+    ? `<aside class="osi-wiki-infobox">
+      <div class="osi-infobox-title">${escapeHtml(wiki.commonName)}</div>
+      <div class="osi-infobox-latin"><em>${escapeHtml(wiki.latinName)}</em></div>
+      ${photo ? `<img src="../assets/images/${photo.imagePath.split('/').pop()}" alt="${escapeHtml(wiki.commonName)}" /><p class="osi-meta">${escapeHtml(photo.origin)} · ${escapeHtml(photo.source)}</p>` : ''}
+      <table>
+        <tr><th>Kerajaan</th><td>${escapeHtml(wiki.kingdom)}</td></tr>
+        <tr><th>Divisi/Filum</th><td>${escapeHtml(wiki.divisionOrPhylum)}</td></tr>
+        <tr><th>Kelas</th><td>${escapeHtml(wiki.className)}</td></tr>
+        <tr><th>Ordo</th><td>${escapeHtml(wiki.order)}</td></tr>
+        <tr><th>Famili</th><td>${escapeHtml(wiki.family)}</td></tr>
+        <tr><th>Genus</th><td><em>${escapeHtml(wiki.genus)}</em></td></tr>
+        <tr><th>Habitat</th><td>${escapeHtml(wiki.habitat)}</td></tr>
+        <tr><th>Sebaran</th><td>${escapeHtml(wiki.distribution)}</td></tr>
+        <tr><th>Status</th><td>${escapeHtml(wiki.conservationStatus)}</td></tr>
+      </table>
+    </aside>`
+    : '';
+
+  const mediaFiguresHtml = [
+    photo
+      ? `<figure>
+      <img src="../assets/images/${photo.imagePath.split('/').pop()}" alt="${escapeHtml(item.title)}" />
+      <figcaption><strong>[${escapeHtml(photo.origin)}]</strong> ${escapeHtml(photo.caption)} (${escapeHtml(photo.license)})</figcaption>
+    </figure>`
+      : '',
+    svgPlatePath
+      ? `<figure>
+      <img src="../assets/images/${svgPlatePath.split('/').pop()}" alt="Pelat Diagram SVG ${escapeHtml(item.title)}" />
+      <figcaption>Pelat Ilustrasi SVG Offline: ${escapeHtml(cat.name)} — Sumber: ${escapeHtml(cat.imageSource)} (${escapeHtml(cat.imageLicense)})</figcaption>
+    </figure>`
+      : '',
+    !photo && !svgPlatePath
+      ? `<figure>
+      <img src="../assets/images/${cat.localImage.split('/').pop()}" alt="${escapeHtml(item.title)}" />
+      <figcaption>${escapeHtml(illustration.caption)} — Sumber: ${escapeHtml(illustration.source)} (${escapeHtml(illustration.license)})</figcaption>
+    </figure>`
+      : '',
+  ]
+    .filter(Boolean)
+    .join('\n    ');
+
   const htmlBody = `<article class="osi-article" data-id="${item.id}" data-category="${escapeHtml(cat.slug)}">
   <header class="osi-article-header">
     <p class="osi-meta">${escapeHtml(cat.name)} · Artikel #${item.id} · Tingkat ${item.difficulty} · Risiko ${item.riskLevel}</p>
     <h1>${escapeHtml(item.title)}</h1>
-    <p class="osi-summary">${escapeHtml(item.summary)}</p>
+    <p class="osi-summary">${injectWikiLinksHtml(item.summary, item.id, 3)}</p>
   </header>
+  ${infoboxHtml}
 
   <section id="tujuan-pembelajaran">
-    <h2>1. Tujuan Pembelajaran</h2>
-    <ul>${learningObjectives.map((o) => `<li>${escapeHtml(o)}</li>`).join('')}</ul>
+    <h2>1. ${wiki ? 'Ringkasan Spesies & Tujuan Kajian' : 'Tujuan Pembelajaran'}</h2>
+    <ul>${learningObjectives.map((o) => `<li>${injectWikiLinksHtml(o, item.id, 3)}</li>`).join('')}</ul>
   </section>
 
   <section id="peralatan-bahan">
-    <h2>2. Daftar Peralatan dan Bahan</h2>
+    <h2>2. ${wiki ? 'Taksonomi, Habitat, dan Data Lapangan' : 'Daftar Peralatan dan Bahan'}</h2>
     <ul>${toolsAndMaterials.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
   </section>
 
   <section id="penjelasan-dasar">
-    <h2>3. Penjelasan Dasar</h2>
-    ${basicExplanation.map((p) => `<p>${escapeHtml(p)}</p>`).join('\n    ')}
+    <h2>3. ${wiki ? 'Deskripsi Ilmiah, Morfologi, dan Ekologi' : 'Penjelasan Dasar'}</h2>
+    ${basicExplanation.map((p) => `<p>${injectWikiLinksHtml(p, item.id, 4)}</p>`).join('\n    ')}
   </section>
 
   <section id="langkah-pelaksanaan">
-    <h2>4. Langkah-Langkah Pelaksanaan</h2>
+    <h2>4. ${wiki ? 'Panduan Identifikasi & Pengamatan Lapangan' : 'Langkah-Langkah Pelaksanaan'}</h2>
     <ol>${executionSteps
       .map(
         (s) =>
-          `<li><strong>${escapeHtml(s.heading)}:</strong> ${escapeHtml(s.detail)}</li>`
+          `<li><strong>${escapeHtml(s.heading)}:</strong> ${injectWikiLinksHtml(s.detail, item.id, 3)}</li>`
       )
       .join('')}</ol>
   </section>
 
   <section id="metode-alternatif">
     <h2>5. Teknik dan Metode Alternatif</h2>
-    <ul>${alternativeMethods.map((m) => `<li>${escapeHtml(m)}</li>`).join('')}</ul>
+    <ul>${alternativeMethods.map((m) => `<li>${injectWikiLinksHtml(m, item.id, 3)}</li>`).join('')}</ul>
   </section>
 
   <section id="contoh-nyata">
     <h2>6. Contoh Penerapan di Kehidupan Nyata</h2>
-    <ul>${realWorldExamples.map((e) => `<li>${escapeHtml(e)}</li>`).join('')}</ul>
+    <ul>${realWorldExamples.map((e) => `<li>${injectWikiLinksHtml(e, item.id, 3)}</li>`).join('')}</ul>
   </section>
 
   <section id="kesalahan-dihindari">
@@ -665,15 +781,12 @@ export function compileArticleContent(
 
   <section id="tips-indonesia">
     <h2>9. Tips untuk Kondisi Indonesia</h2>
-    <ul>${indonesiaTips.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
+    <ul>${indonesiaTips.map((t) => `<li>${injectWikiLinksHtml(t, item.id, 3)}</li>`).join('')}</ul>
   </section>
 
   <section id="ilustrasi-pendukung">
-    <h2>10. Ilustrasi dan Gambar Pendukung</h2>
-    <figure>
-      <img src="../assets/images/${cat.localImage.split('/').pop()}" alt="${escapeHtml(item.title)}" />
-      <figcaption>${escapeHtml(illustration.caption)} — Sumber: ${escapeHtml(illustration.source)} (${escapeHtml(illustration.license)})</figcaption>
-    </figure>
+    <h2>10. Ilustrasi dan Gambar Pendukung (${photo && svgPlatePath ? '2 Gambar: Foto + Pelat SVG' : 'Visual Offline'})</h2>
+    ${mediaFiguresHtml}
   </section>
 
   <section id="sumber-referensi">
@@ -714,6 +827,9 @@ export function compileArticleContent(
     },
     indonesiaTips,
     illustration,
+    photo,
+    svgPlatePath,
+    wikiMeta: wiki,
     references: refs,
     relatedArticleIds: relatedIds,
     htmlBody,

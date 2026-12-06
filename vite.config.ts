@@ -18,7 +18,7 @@ export default defineConfig(() => {
           name: 'OFFLINE SURVIVAL INTERNET',
           short_name: 'Survival OSI',
           description:
-            'Your Knowledge. Always Available. Ensiklopedia pengetahuan survival offline 200 kategori & 6.000 artikel untuk Indonesia.',
+            'Your Knowledge. Always Available. Ensiklopedia pengetahuan survival offline 300 kategori & 9.000 artikel untuk Indonesia.',
           theme_color: '#14532d',
           background_color: '#FBF9F5',
           display: 'standalone',
@@ -48,7 +48,7 @@ export default defineConfig(() => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,webp,json}'],
-          maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
+          maximumFileSizeToCacheInBytes: 16 * 1024 * 1024,
           cleanupOutdatedCaches: true,
           clientsClaim: true,
           skipWaiting: true,

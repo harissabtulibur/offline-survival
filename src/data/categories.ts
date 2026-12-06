@@ -1,6 +1,9 @@
 import { CategoryMeta, ReferenceSource } from '../types/survival';
 import { EXTRA_CATEGORIES } from './categoriesExtra';
 import { FLORA_FAUNA_CATEGORIES } from './categoriesFloraFauna';
+import { FLORA_FAUNA_EXTRA_CATEGORIES } from './categoriesFloraFauna2';
+import { WIKI_FLORA_FAUNA_CATEGORIES } from './categoriesWikiFloraFauna';
+import { PhotoOrigin } from '../types/survival';
 
 export const LOCAL_IMAGES = {
   hero: '/src/assets/images/hero_survival_library_1796565322809.jpg',
@@ -8,7 +11,134 @@ export const LOCAL_IMAGES = {
   botany: '/src/assets/images/cat_tropical_botany_1796565323421.jpg',
   solar: '/src/assets/images/cat_solar_offgrid_1796565325115.jpg',
   firstAid: '/src/assets/images/cat_first_aid_1796565326843.jpg',
+  floraFlowers: '/src/assets/images/flora_hibiscus_orchid_1796574598023.jpg',
+  floraGrove: '/src/assets/images/flora_bamboo_fruit_grove_1796574605580.jpg',
+  faunaHeron: '/src/assets/images/fauna_heron_wetland_1796574599682.jpg',
+  faunaMarine: '/src/assets/images/fauna_reef_kingfisher_1796574599451.jpg',
+  shelter: '/src/assets/images/survival_bamboo_shelter_1796574599585.jpg',
+  toolkit: '/src/assets/images/disaster_radio_toolkit_1796574600026.jpg',
 } as const;
+
+export interface PhotoAssetInfo {
+  path: string;
+  origin: PhotoOrigin;
+  source: string;
+  license: string;
+}
+
+export const PHOTO_ASSET_INFO: Record<string, PhotoAssetInfo> = {
+  [LOCAL_IMAGES.hero]: {
+    path: LOCAL_IMAGES.hero,
+    origin: 'Gambar Asli',
+    source: 'Gambar Asli · Dokumentasi Studio Lapangan OSI',
+    license: 'CC0 1.0 Public Domain',
+  },
+  [LOCAL_IMAGES.water]: {
+    path: LOCAL_IMAGES.water,
+    origin: 'Gambar Asli',
+    source: 'Gambar Asli · Dokumentasi Studio Lapangan OSI (Sistem Bio-Pasir)',
+    license: 'CC0 1.0 Public Domain',
+  },
+  [LOCAL_IMAGES.botany]: {
+    path: LOCAL_IMAGES.botany,
+    origin: 'Gambar Asli',
+    source: 'Gambar Asli · Dokumentasi Herbarium & Botani Lapangan OSI',
+    license: 'CC0 1.0 Public Domain',
+  },
+  [LOCAL_IMAGES.solar]: {
+    path: LOCAL_IMAGES.solar,
+    origin: 'Gambar Asli',
+    source: 'Gambar Asli · Dokumentasi Teknik Surya Off-Grid OSI',
+    license: 'CC0 1.0 Public Domain',
+  },
+  [LOCAL_IMAGES.firstAid]: {
+    path: LOCAL_IMAGES.firstAid,
+    origin: 'Gambar Asli',
+    source: 'Gambar Asli · Dokumentasi Perlengkapan P3K Lapangan OSI',
+    license: 'CC0 1.0 Public Domain',
+  },
+  [LOCAL_IMAGES.floraFlowers]: {
+    path: LOCAL_IMAGES.floraFlowers,
+    origin: 'Generate AI',
+    source: 'Generate AI · Studio Visual Botani OSI',
+    license: 'CC0 1.0 Public Domain',
+  },
+  [LOCAL_IMAGES.floraGrove]: {
+    path: LOCAL_IMAGES.floraGrove,
+    origin: 'Generate AI',
+    source: 'Generate AI · Studio Visual Agroforestri & Flora OSI',
+    license: 'CC0 1.0 Public Domain',
+  },
+  [LOCAL_IMAGES.faunaHeron]: {
+    path: LOCAL_IMAGES.faunaHeron,
+    origin: 'Generate AI',
+    source: 'Generate AI · Studio Visual Satwa Lahan Basah OSI',
+    license: 'CC0 1.0 Public Domain',
+  },
+  [LOCAL_IMAGES.faunaMarine]: {
+    path: LOCAL_IMAGES.faunaMarine,
+    origin: 'Generate AI',
+    source: 'Generate AI · Studio Visual Fauna Perairan & Bahari OSI',
+    license: 'CC0 1.0 Public Domain',
+  },
+  [LOCAL_IMAGES.shelter]: {
+    path: LOCAL_IMAGES.shelter,
+    origin: 'Generate AI',
+    source: 'Generate AI · Studio Visual Konstruksi & Shelter OSI',
+    license: 'CC0 1.0 Public Domain',
+  },
+  [LOCAL_IMAGES.toolkit]: {
+    path: LOCAL_IMAGES.toolkit,
+    origin: 'Generate AI',
+    source: 'Generate AI · Studio Visual Siaga Bencana & Radio OSI',
+    license: 'CC0 1.0 Public Domain',
+  },
+};
+
+export function resolvePhotoForCategory(cat: CategoryMeta): PhotoAssetInfo {
+  const nameLower = cat.name.toLowerCase();
+  if (cat.group === 'Fauna') {
+    if (
+      /ikan|laut|karang|pelagis|paus|lumba|penyu|buaya|moluska|krustasea|terumbu|sungai|air tawar|pesisir|bahari/.test(
+        nameLower
+      )
+    ) {
+      return PHOTO_ASSET_INFO[LOCAL_IMAGES.faunaMarine];
+    }
+    return PHOTO_ASSET_INFO[LOCAL_IMAGES.faunaHeron];
+  }
+  if (cat.group === 'Flora') {
+    if (/bunga|anggrek|hias|melati|karnivora|teratai|edelweiss|penyerbuk/.test(nameLower)) {
+      return PHOTO_ASSET_INFO[LOCAL_IMAGES.floraFlowers];
+    }
+    if (/obat|fitofarmaka|herbal|rempah|jamur|beracun|tanaman/.test(nameLower)) {
+      return PHOTO_ASSET_INFO[LOCAL_IMAGES.botany];
+    }
+    return PHOTO_ASSET_INFO[LOCAL_IMAGES.floraGrove];
+  }
+  if (cat.id === 2 || /air|sanitasi|plambing|irigasi/.test(nameLower)) {
+    return PHOTO_ASSET_INFO[LOCAL_IMAGES.water];
+  }
+  if (cat.group === 'Botani & Medis') {
+    if (/tanaman|herbal|botani|jamur|pangan/.test(nameLower)) {
+      return PHOTO_ASSET_INFO[LOCAL_IMAGES.botany];
+    }
+    return PHOTO_ASSET_INFO[LOCAL_IMAGES.firstAid];
+  }
+  if (cat.group === 'Energi & Teknik') {
+    if (/radio|komunikasi|sinyal/.test(nameLower)) {
+      return PHOTO_ASSET_INFO[LOCAL_IMAGES.toolkit];
+    }
+    return PHOTO_ASSET_INFO[LOCAL_IMAGES.solar];
+  }
+  if (cat.group === 'Konstruksi & Perkakas' || /memasak|api|tempat berteduh|tali/.test(nameLower)) {
+    return PHOTO_ASSET_INFO[LOCAL_IMAGES.shelter];
+  }
+  if (cat.group === 'Air & Pangan') {
+    return PHOTO_ASSET_INFO[LOCAL_IMAGES.floraGrove];
+  }
+  return PHOTO_ASSET_INFO[LOCAL_IMAGES.toolkit];
+}
 
 const CORE_CATEGORIES: CategoryMeta[] = [
   {
@@ -617,6 +747,8 @@ export const CATEGORIES: CategoryMeta[] = [
   ...CORE_CATEGORIES,
   ...EXTRA_CATEGORIES,
   ...FLORA_FAUNA_CATEGORIES,
+  ...FLORA_FAUNA_EXTRA_CATEGORIES,
+  ...WIKI_FLORA_FAUNA_CATEGORIES,
 ];
 
 export const VERIFIED_REFERENCE_POOL: Record<string, ReferenceSource[]> = {

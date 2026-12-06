@@ -1,5 +1,5 @@
-import { ARTICLE_CATALOG } from '../data/catalog';
-import { CATEGORIES, LOCAL_IMAGES } from '../data/categories';
+import { ARTICLE_BY_ID, ARTICLE_CATALOG, CATEGORY_STATS } from '../data/catalog';
+import { CATEGORIES, PHOTO_ASSET_INFO } from '../data/categories';
 import { ArticleSectionContent, BatchCheckpoint, StorageReport } from '../types/survival';
 import { compileArticleContent } from './articleEngine';
 
@@ -106,14 +106,14 @@ export function buildCheckpointFromArticles(
   const completedSet = new Set(completedIds);
 
   const completedCategoryIds = CATEGORIES.filter((cat) => {
-    const catItems = ARTICLE_CATALOG.filter((a) => a.categoryId === cat.id);
-    return catItems.every((item) => completedSet.has(item.id));
+    const catItems = CATEGORY_STATS.get(cat.id)?.items ?? [];
+    return catItems.length > 0 && catItems.every((item) => completedSet.has(item.id));
   }).map((c) => c.id);
 
   const highestBatch =
     lastBatchNumber ??
     completedIds.reduce((max, id) => {
-      const b = Math.ceil(parseInt(id, 10) / 30);
+      const b = ARTICLE_BY_ID.get(id)?.batchNumber ?? 1;
       return b > max ? b : max;
     }, 0);
 
@@ -121,7 +121,7 @@ export function buildCheckpointFromArticles(
     completedIds.length >= ARTICLE_CATALOG.length ? 'completed' : status;
 
   const uniqueImageCount = new Set([
-    LOCAL_IMAGES.hero,
+    ...Object.keys(PHOTO_ASSET_INFO),
     ...CATEGORIES.map((c) => c.localImage),
   ]).size;
 
@@ -177,7 +177,7 @@ export async function initializeLibraryStorage(
 
   let alreadyUpgradedFull = false;
   try {
-    alreadyUpgradedFull = localStorage.getItem('osi_v4_6000') === '1';
+    alreadyUpgradedFull = localStorage.getItem('osi_v6_13200') === '1';
   } catch {
     alreadyUpgradedFull = false;
   }
@@ -187,9 +187,12 @@ export async function initializeLibraryStorage(
     !alreadyUpgradedFull &&
     articles.size < ARTICLE_CATALOG.length;
 
-  // Seed articles automatically on first visit (or upgrade previous cached sets to 6.000 articles)
+  // Seed articles automatically on first visit (or upgrade previous cached sets to 13.200 articles)
   if ((articles.size === 0 && !checkpoint) || shouldUpgradeToFullCatalog) {
-    const seedItems = seedMode === 'batch1' ? ARTICLE_CATALOG.slice(0, 30) : ARTICLE_CATALOG;
+    const seedItems =
+      seedMode === 'batch1'
+        ? CATEGORY_STATS.get(1)?.items ?? ARTICLE_CATALOG.slice(0, 30)
+        : ARTICLE_CATALOG;
     const compiledSeed = seedItems.map((item) =>
       compileArticleContent(item, seedMode === 'batch1' ? 'preloaded' : 'offline-engine')
     );
@@ -203,7 +206,7 @@ export async function initializeLibraryStorage(
     );
     await saveCheckpoint(checkpoint);
     try {
-      localStorage.setItem('osi_v4_6000', '1');
+      localStorage.setItem('osi_v6_13200', '1');
     } catch {
       // ignore
     }
@@ -227,9 +230,10 @@ export function calculateStorageReport(
   const catalogJsonBytes = new TextEncoder().encode(
     JSON.stringify(ARTICLE_CATALOG)
   ).length;
-  const svgPlateCount = Math.max(0, CATEGORIES.length - 4);
-  const localImagesBytes = 5 * 1024 * 1024 + svgPlateCount * 4500; // 5 foto lokal (~5.0 MB) + pelat ilustrasi SVG kategori
-  const appAssetsBytes = 280 * 1024; // CSS/JS/Icons bundled offline
+  const svgPlateCount = CATEGORIES.filter((c) => c.localImage.endsWith('.svg')).length;
+  const photoAssetCount = Object.keys(PHOTO_ASSET_INFO).length;
+  const localImagesBytes = photoAssetCount * 900 * 1024 + svgPlateCount * 4500;
+  const appAssetsBytes = 320 * 1024; // CSS/JS/Icons bundled offline
   const totalBytes =
     articlesHtmlBytes + catalogJsonBytes + localImagesBytes + appAssetsBytes;
 

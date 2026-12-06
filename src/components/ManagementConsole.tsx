@@ -11,7 +11,7 @@ import {
   ShieldCheck,
   Upload,
 } from 'lucide-react';
-import { ARTICLE_CATALOG } from '../data/catalog';
+import { ARTICLE_CATALOG, CATEGORY_STATS } from '../data/catalog';
 import { CATEGORIES } from '../data/categories';
 import { validateArticleContent } from '../services/articleEngine';
 import {
@@ -68,6 +68,10 @@ export const ManagementConsole: React.FC<ManagementConsoleProps> = ({
   const completedCount = generatedArticles.size;
   const remainingCount = ARTICLE_CATALOG.length - completedCount;
   const pctComplete = Math.round((completedCount / ARTICLE_CATALOG.length) * 100);
+  const remainingBatchesCount = CATEGORIES.filter((cat) => {
+    const items = CATEGORY_STATS.get(cat.id)?.items ?? [];
+    return items.some((it) => !generatedArticles.has(it.id));
+  }).length;
 
   const handleValidateAll = () => {
     let passed = 0;
@@ -128,7 +132,7 @@ export const ManagementConsole: React.FC<ManagementConsoleProps> = ({
           Pusat Generasi Bertahap, Validasi &amp; Arsip Offline
         </h1>
         <p className="text-sm text-stone-600 dark:text-stone-400 mt-1">
-          Kelola generasi {CATEGORIES.length} batch (masing-masing 30 artikel), pantau checkpoint penyimpanan lokal, validasi isi keselamatan, dan ekspor paket HTML siap pakai tanpa internet.
+          Kelola generasi {CATEGORIES.length} batch (30 artikel/kategori Survival &amp; 60 artikel/kategori Atlas Wikipedia Flora–Fauna), pantau checkpoint penyimpanan lokal, validasi isi keselamatan, dan ekspor paket HTML siap pakai tanpa internet.
         </p>
       </div>
 
@@ -167,7 +171,7 @@ export const ManagementConsole: React.FC<ManagementConsoleProps> = ({
         <div className="p-5 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-950">
           <div className="text-xs text-stone-500 dark:text-stone-400">Aset Visual Lokal</div>
           <div className="text-2xl font-mono font-semibold text-stone-900 dark:text-stone-50 mt-1 tabular-nums">
-            {checkpoint.downloadedImagesCount} Aset + 12 SVG
+            {checkpoint.downloadedImagesCount} Aset Foto &amp; SVG
           </div>
           <div className="text-xs text-stone-500 dark:text-stone-400 mt-1">
             Status: {checkpoint.status === 'completed' ? 'Selesai Total' : isBatchRunning ? 'Sedang Berjalan' : 'Checkpoint Tersimpan'}
@@ -181,7 +185,7 @@ export const ManagementConsole: React.FC<ManagementConsoleProps> = ({
           <div>
             <h2 className="text-lg font-serif font-semibold text-stone-900 dark:text-stone-100 flex items-center gap-2">
               <Database className="w-5 h-5 text-emerald-800 dark:text-emerald-400" />
-              Generator Artikel Bertahap (30 Artikel per Batch)
+              Generator Artikel Bertahap (Per Kategori / Batch)
             </h2>
             <p className="text-sm text-stone-600 dark:text-stone-400 mt-0.5">
               Menggunakan mesin kompilasi lokal 100% offline. Jika dijeda atau browser ditutup, proses dapat dilanjutkan tepat dari checkpoint terakhir tanpa mengulang artikel yang sudah selesai.
@@ -204,7 +208,7 @@ export const ManagementConsole: React.FC<ManagementConsoleProps> = ({
             className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg bg-emerald-900 dark:bg-emerald-600 text-white hover:bg-emerald-800 dark:hover:bg-emerald-500 disabled:opacity-45 transition-colors whitespace-nowrap"
           >
             <Play className="w-4 h-4" />
-            Jalankan 1 Batch Berikutnya (30 Artikel)
+            Jalankan 1 Batch Berikutnya
           </button>
 
           {!isBatchRunning ? (
@@ -215,7 +219,7 @@ export const ManagementConsole: React.FC<ManagementConsoleProps> = ({
               className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg border border-stone-300 dark:border-stone-700 bg-stone-100 dark:bg-stone-900 text-stone-900 dark:text-stone-100 hover:bg-stone-200/70 dark:hover:bg-stone-800 disabled:opacity-45 transition-colors whitespace-nowrap"
             >
               <Play className="w-4 h-4" />
-              Lanjutkan Semua Sisa Batch ({Math.ceil(remainingCount / 30)} Batch)
+              Lanjutkan Semua Sisa Batch ({remainingBatchesCount} Batch)
             </button>
           ) : (
             <button
@@ -252,25 +256,24 @@ export const ManagementConsole: React.FC<ManagementConsoleProps> = ({
         {/* Batch Matrix */}
         <div className="pt-4 border-t border-stone-200 dark:border-stone-800">
           <h3 className="text-xs font-mono uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-3">
-            Peta Status {CATEGORIES.length} Batch / Kategori (Klik Batch Kosong untuk Membuat 30 Artikelnya)
+            Peta Status {CATEGORIES.length} Batch / Kategori (Klik Batch Kosong untuk Membuat Artikelnya)
           </h3>
           <div className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-2">
             {CATEGORIES.map((cat) => {
-              const startNum = (cat.id - 1) * 30 + 1;
+              const catItems = CATEGORY_STATS.get(cat.id)?.items ?? [];
+              const totalInBatch = catItems.length || 30;
               let doneInBatch = 0;
-              for (let n = startNum; n < startNum + 30; n++) {
-                if (generatedArticles.has(String(n).padStart(4, '0'))) {
-                  doneInBatch++;
-                }
+              for (const item of catItems) {
+                if (generatedArticles.has(item.id)) doneInBatch++;
               }
-              const isComplete = doneInBatch === 30;
+              const isComplete = doneInBatch >= totalInBatch;
               return (
                 <button
                   key={cat.id}
                   type="button"
                   disabled={isBatchRunning || isComplete}
                   onClick={() => onRunBatchNumber(cat.id)}
-                  title={`Batch ${cat.id}: ${cat.name} (${doneInBatch}/30)`}
+                  title={`Batch ${cat.id}: ${cat.name} (${doneInBatch}/${totalInBatch})`}
                   className={`p-2 rounded-lg border text-left transition-colors ${
                     isComplete
                       ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-200'
@@ -278,7 +281,7 @@ export const ManagementConsole: React.FC<ManagementConsoleProps> = ({
                   }`}
                 >
                   <div className="text-[11px] font-mono tabular-nums font-semibold">
-                    B{String(cat.id).padStart(2, '0')} · {doneInBatch}/30
+                    B{String(cat.id).padStart(2, '0')} · {doneInBatch}/{totalInBatch}
                   </div>
                   <div className="text-[11px] truncate mt-0.5">{cat.name}</div>
                 </button>

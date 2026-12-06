@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Sengkedan Penahan Air (Swale) & Kebun Hutan">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Sengkedan Penahan Air (Swale) &amp; Kebun Hutan">
   <rect width="800" height="450" fill="#ecfccb"/>
   <rect x="18" y="18" width="764" height="414" rx="14" fill="#fbf9f5" stroke="#14532d" stroke-opacity="0.35" stroke-width="2"/>
   <g stroke="#14532d" stroke-opacity="0.07" stroke-width="1">
@@ -8,7 +8,7 @@
     <line x1="690" y1="90" x2="690" y2="360"/>
   </g>
   <text x="42" y="54" font-size="12" font-family="monospace" font-weight="bold" fill="#14532d">PELAT TEKNIS ARSIP #06 · EKOLOGI · OFFLINE SURVIVAL INTERNET</text>
-  <text x="42" y="76" font-size="19" font-family="Georgia, serif" font-weight="bold" fill="#1c1917">Sengkedan Penahan Air (Swale) & Kebun Hutan</text>
+  <text x="42" y="76" font-size="19" font-family="Georgia, serif" font-weight="bold" fill="#1c1917">Sengkedan Penahan Air (Swale) &amp; Kebun Hutan</text>
   
         <path d="M110 280 Q240 210 380 235 T680 185" fill="none" stroke="#14532d" stroke-width="3"/>
         <path d="M110 315 Q240 245 380 270 T680 220" fill="none" stroke="#14532d" stroke-width="2" stroke-dasharray="6 4"/>

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Download, Search } from 'lucide-react';
-import { ARTICLE_CATALOG } from '../data/catalog';
+import { ARTICLE_CATALOG, CATEGORY_STATS } from '../data/catalog';
 import { CATEGORIES } from '../data/categories';
 import { exportCatalogCsv } from '../services/exporter';
 import { ArticleSectionContent } from '../types/survival';
@@ -29,7 +29,8 @@ export const Directory1500: React.FC<Directory1500Props> = ({
         item.id.includes(q) ||
         item.title.toLowerCase().includes(q) ||
         item.summary.toLowerCase().includes(q) ||
-        item.categoryName.toLowerCase().includes(q)
+        item.categoryName.toLowerCase().includes(q) ||
+        (item.wikiMeta?.latinName.toLowerCase().includes(q) ?? false)
       );
     });
   }, [selectedCat, filterText]);
@@ -51,7 +52,7 @@ export const Directory1500: React.FC<Directory1500Props> = ({
             Direktori Lengkap {ARTICLE_CATALOG.length.toLocaleString('id-ID')} Judul Artikel ({CATEGORIES.length} Kategori)
           </h1>
           <p className="text-sm text-stone-600 dark:text-stone-400 mt-1">
-            Seluruh ID 0001–{String(ARTICLE_CATALOG.length).padStart(4, '0')} unik tanpa duplikasi, terbagi rata tepat 30 artikel di setiap kategori.
+            Seluruh ID 0001–{String(ARTICLE_CATALOG.length).padStart(4, '0')} unik tanpa duplikasi: 30 artikel per kategori Survival (0001–9000) &amp; 60 artikel per kategori Atlas Wikipedia Flora–Fauna (9001–13200).
           </p>
         </div>
 
@@ -99,7 +100,7 @@ export const Directory1500: React.FC<Directory1500Props> = ({
             </option>
             {CATEGORIES.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.id}. {c.name} (30)
+                {c.id}. {c.name} ({CATEGORY_STATS.get(c.id)?.count ?? 30})
               </option>
             ))}
           </select>
@@ -157,6 +158,11 @@ export const Directory1500: React.FC<Directory1500Props> = ({
                   <td className="py-3 px-4 align-top">
                     <div className="font-semibold text-stone-900 dark:text-stone-100">
                       {item.title}
+                      {item.wikiMeta && (
+                        <span className="ml-2 text-xs italic font-normal text-emerald-800 dark:text-emerald-400">
+                          ({item.wikiMeta.latinName})
+                        </span>
+                      )}
                     </div>
                     <div className="text-xs text-stone-600 dark:text-stone-400 mt-0.5 line-clamp-2">
                       {item.summary}

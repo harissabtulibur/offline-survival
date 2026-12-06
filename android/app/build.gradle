@@ -1,0 +1,71 @@
+plugins {
+    id 'com.android.application'
+}
+
+def keystoreFile = System.getenv("OSI_KEYSTORE_FILE") ? file(System.getenv("OSI_KEYSTORE_FILE")) : file("release.keystore")
+
+android {
+    namespace "com.harissabtulibur.offlinesurvival"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.harissabtulibur.offlinesurvival"
+        minSdk 24
+        targetSdk 35
+        // versionCode & versionName disinkronkan otomatis oleh scripts/sync-version.mjs
+        // Naikkan versionCode di setiap revisi build agar Android melakukan UPDATE tanpa install ulang.
+        versionCode 1
+        versionName "1.0.0"
+
+        resValue "string", "app_version", versionName
+        resValue "string", "app_author", "harissabtulibur"
+    }
+
+    signingConfigs {
+        release {
+            if (keystoreFile.exists()) {
+                storeFile keystoreFile
+                storePassword System.getenv("OSI_KEYSTORE_PASSWORD") ?: "offlinesurvival2026"
+                keyAlias System.getenv("OSI_KEY_ALIAS") ?: "osi_release_key"
+                keyPassword System.getenv("OSI_KEY_PASSWORD") ?: "offlinesurvival2026"
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (keystoreFile.exists()) {
+                signingConfig signingConfigs.release
+            } else {
+                signingConfig signingConfigs.debug
+            }
+        }
+        debug {
+            applicationIdSuffix ""
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    applicationVariants.all { variant ->
+        variant.outputs.all {
+            outputFileName = "OFFLINE-SURVIVAL-INTERNET-v${variant.versionName}-b${variant.versionCode}-${variant.buildType.name}.apk"
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.activity:activity:1.9.3'
+    implementation 'androidx.webkit:webkit:1.12.1'
+}

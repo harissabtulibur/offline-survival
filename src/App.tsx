@@ -8,10 +8,15 @@ import {
   FolderTree,
   HardDrive,
   Info,
+  Monitor,
   Moon,
+  RefreshCw,
   Search,
   ShieldCheck,
+  Smartphone,
   Sun,
+  Tag,
+  User,
   Wifi,
   WifiOff,
   X,
@@ -19,6 +24,7 @@ import {
 import { ArticleReader } from './components/ArticleReader';
 import { Directory1500 } from './components/Directory1500';
 import { ManagementConsole } from './components/ManagementConsole';
+import { APP_INFO } from './config/appInfo';
 import {
   ARTICLE_BY_ID,
   ARTICLE_CATALOG,
@@ -113,9 +119,10 @@ export default function App() {
   });
   const [heroImgError, setHeroImgError] = useState(false);
   const [showIOSInstallModal, setShowIOSInstallModal] = useState(false);
+  const [showPlatformInstallModal, setShowPlatformInstallModal] = useState(false);
 
   const isOnline = useOnlineStatus();
-  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+  const { isInstallable, isInstalled, isIOS, isAndroid, isWindows, install } = usePWAInstall();
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark);
@@ -426,6 +433,7 @@ export default function App() {
               { id: 'search', label: 'Pencarian' },
               { id: 'directory', label: `Direktori ${ARTICLE_CATALOG.length.toLocaleString('id-ID')}` },
               { id: 'manage', label: 'Pengelolaan' },
+              { id: 'about', label: 'Tentang' },
             ].map((navItem) => {
               const isActive =
                 view === navItem.id ||
@@ -530,6 +538,17 @@ export default function App() {
               </button>
             )}
 
+            {!isInstalled && !isInstallable && !isIOS && (
+              <button
+                type="button"
+                onClick={() => setShowPlatformInstallModal(true)}
+                className="inline-flex items-center gap-1 text-emerald-800 dark:text-emerald-400 font-semibold hover:underline whitespace-nowrap"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Aplikasi Windows &amp; Android
+              </button>
+            )}
+
             {isIOS && !isInstalled && !isInstallable && (
               <button
                 type="button"
@@ -544,10 +563,10 @@ export default function App() {
             <button
               type="button"
               onClick={() => navigateTo('about')}
-              className="hidden sm:inline-flex items-center gap-1 hover:text-stone-900 dark:hover:text-stone-100 whitespace-nowrap"
+              className="hidden sm:inline-flex items-center gap-1 hover:text-stone-900 dark:hover:text-stone-100 whitespace-nowrap font-mono"
             >
               <Info className="w-3.5 h-3.5" />
-              Tentang Sistem
+              v{APP_INFO.version}
             </button>
           </div>
         </div>
@@ -1147,15 +1166,148 @@ export default function App() {
           <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-8">
             <div className="pb-6 border-b border-stone-200 dark:border-stone-800">
               <p className="text-xs font-mono uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-1">
-                Arsitektur &amp; Standar Kurasi Pengetahuan
+                Tentang Aplikasi · Versi &amp; Pengembang
               </p>
               <h1 className="text-3xl font-serif font-semibold text-stone-900 dark:text-stone-50">
-                Tentang OFFLINE SURVIVAL INTERNET
+                Tentang {APP_INFO.appName}
               </h1>
               <p className="text-base text-stone-600 dark:text-stone-400 mt-2 leading-relaxed">
                 Perpustakaan digital offline berisi {CATEGORIES.length} kategori dan {ARTICLE_CATALOG.length.toLocaleString('id-ID')} judul artikel teknis berbahasa Indonesia yang dirancang agar masyarakat dapat belajar, mencari, dan mempraktikkan keterampilan bertahan hidup meski jaringan internet dan listrik terputus total.
               </p>
             </div>
+
+            {/* Identitas Aplikasi, Versi & Author */}
+            <section className="p-6 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-950 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <img
+                    src="/pwa-192x192.png"
+                    alt={`Ikon ${APP_INFO.appName}`}
+                    className="w-14 h-14 rounded-xl border border-stone-200 dark:border-stone-800 shrink-0"
+                  />
+                  <div>
+                    <h2 className="text-lg font-serif font-semibold text-stone-900 dark:text-stone-100">
+                      {APP_INFO.appName}
+                    </h2>
+                    <p className="text-xs sm:text-sm italic text-stone-500 dark:text-stone-400">
+                      &ldquo;{APP_INFO.tagline}&rdquo;
+                    </p>
+                  </div>
+                </div>
+
+                {isInstallable && !isInstalled ? (
+                  <button
+                    type="button"
+                    onClick={() => void install()}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg bg-emerald-900 dark:bg-emerald-600 text-white hover:bg-emerald-800 dark:hover:bg-emerald-500 transition-colors"
+                  >
+                    <Download className="w-4 h-4" />
+                    Pasang Aplikasi Sekarang
+                  </button>
+                ) : !isInstalled ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      isIOS ? setShowIOSInstallModal(true) : setShowPlatformInstallModal(true)
+                    }
+                    className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg border border-emerald-800 dark:border-emerald-500 text-emerald-900 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors"
+                  >
+                    <Download className="w-4 h-4" />
+                    Panduan Windows &amp; Android
+                  </button>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-emerald-800 dark:text-emerald-400">
+                    <CheckCircle2 className="w-4 h-4" />
+                    Terpasang sebagai Aplikasi
+                  </span>
+                )}
+              </div>
+
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-stone-200/80 dark:border-stone-800 text-sm">
+                <div className="flex items-start gap-3">
+                  <Tag className="w-4 h-4 text-emerald-800 dark:text-emerald-400 mt-0.5 shrink-0" />
+                  <div>
+                    <dt className="text-xs text-stone-500 dark:text-stone-400">Versi &amp; Revisi Build</dt>
+                    <dd className="font-mono font-semibold text-stone-900 dark:text-stone-100">
+                      v{APP_INFO.version} (Build / versionCode: {APP_INFO.buildNumber})
+                    </dd>
+                    <dd className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                      Tanggal Rilis: {APP_INFO.releaseDate}
+                    </dd>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <User className="w-4 h-4 text-emerald-800 dark:text-emerald-400 mt-0.5 shrink-0" />
+                  <div>
+                    <dt className="text-xs text-stone-500 dark:text-stone-400">Author / Pengembang</dt>
+                    <dd className="font-mono font-semibold text-stone-900 dark:text-stone-100">
+                      {APP_INFO.author}
+                    </dd>
+                    <dd className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                      ID Paket: <code>{APP_INFO.appId}</code>
+                    </dd>
+                  </div>
+                </div>
+              </dl>
+            </section>
+
+            {/* Aplikasi Windows & Android + Mekanisme Update In-Place */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <section className="p-6 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-950 space-y-3">
+                <div className="flex items-center gap-2 font-serif font-semibold text-stone-900 dark:text-stone-100">
+                  <Monitor className="w-5 h-5 text-emerald-800 dark:text-emerald-400" />
+                  <h2>Aplikasi Windows (Desktop &amp; Installer .exe)</h2>
+                </div>
+                <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+                  Dapat langsung dipasang dari Chrome/Edge Windows melalui menu <strong>Pasang Aplikasi</strong> atau dibangun menjadi installer <code>.exe</code> (Electron + NSIS) di folder <code>electron/</code> lengkap dengan ikon aplikasi dan pintasan Desktop.
+                </p>
+                <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
+                  <strong>Update Tanpa Hapus Data:</strong> Menggunakan <code>appId</code> dan <code>windowsGuid</code> tetap sehingga saat versi baru dijalankan, instalasi menimpa versi lama secara langsung (in-place upgrade).
+                </p>
+              </section>
+
+              <section className="p-6 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-950 space-y-3">
+                <div className="flex items-center gap-2 font-serif font-semibold text-stone-900 dark:text-stone-100">
+                  <Smartphone className="w-5 h-5 text-emerald-800 dark:text-emerald-400" />
+                  <h2>Aplikasi Android (APK Native &amp; PWA)</h2>
+                </div>
+                <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+                  Proyek Android Gradle di folder <code>android/</code> telah dikonfigurasi dengan nama aplikasi <strong>{APP_INFO.appName}</strong>, ikon launcher standar &amp; Adaptive Icon, serta dukungan penuh offline melalui WebView Asset Loader.
+                </p>
+                <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
+                  <strong>Update APK Tanpa Install Ulang:</strong> <code>applicationId</code> tetap (<code>{APP_INFO.appId}</code>), <code>versionCode</code> otomatis naik di setiap revisi build, dan penandatanganan keystore konsisten agar APK baru langsung memperbarui versi lama tanpa menghapus aplikasi.
+                </p>
+              </section>
+            </div>
+
+            {/* Riwayat Versi */}
+            <section className="p-6 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-950 space-y-4">
+              <div className="flex items-center gap-2 font-serif font-semibold text-stone-900 dark:text-stone-100">
+                <RefreshCw className="w-5 h-5 text-emerald-800 dark:text-emerald-400" />
+                <h2>Riwayat Versi &amp; Catatan Rilis</h2>
+              </div>
+              <div className="space-y-4">
+                {APP_INFO.changelog.map((entry) => (
+                  <div
+                    key={`${entry.version}-${entry.buildNumber}`}
+                    className="p-4 rounded-lg bg-stone-50 dark:bg-stone-900/70 border border-stone-200/80 dark:border-stone-800"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                      <span className="font-semibold text-emerald-800 dark:text-emerald-400">
+                        v{entry.version} (Build {entry.buildNumber})
+                      </span>
+                      <span className="text-stone-500 dark:text-stone-400">{entry.date}</span>
+                    </div>
+                    <ul className="mt-2 list-disc pl-5 space-y-1 text-sm text-stone-700 dark:text-stone-300">
+                      {entry.notes.map((note, idx) => (
+                        <li key={idx}>{note}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </section>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <section className="p-6 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-950 space-y-2">
@@ -1213,10 +1365,10 @@ export default function App() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-stone-500 dark:text-stone-400">
           <div>
             <div className="font-serif font-semibold text-stone-800 dark:text-stone-200">
-              OFFLINE SURVIVAL INTERNET — &ldquo;Your Knowledge. Always Available.&rdquo;
+              {APP_INFO.appName} — &ldquo;{APP_INFO.tagline}&rdquo;
             </div>
             <p className="mt-1">
-              Ensiklopedia pengetahuan mandiri bahasa Indonesia · {CATEGORIES.length} Kategori · {ARTICLE_CATALOG.length.toLocaleString('id-ID')} Artikel Terindeks · Bebas Pelacak &amp; Bebas CDN Eksternal.
+              Versi {APP_INFO.version} (Build {APP_INFO.buildNumber}) · Author: <strong className="text-stone-700 dark:text-stone-300">{APP_INFO.author}</strong> · {CATEGORIES.length} Kategori · {ARTICLE_CATALOG.length.toLocaleString('id-ID')} Artikel Offline.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-5">
@@ -1246,11 +1398,72 @@ export default function App() {
               onClick={() => navigateTo('about')}
               className="hover:text-stone-900 dark:hover:text-stone-100"
             >
-              Tentang
+              Tentang (v{APP_INFO.version})
             </button>
           </div>
         </div>
       </footer>
+
+      {/* Windows & Android Install Guide Modal */}
+      {showPlatformInstallModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Panduan Pasang Aplikasi Windows dan Android"
+          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+        >
+          <div className="max-w-lg w-full rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-950 p-6 space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-serif font-semibold text-stone-900 dark:text-stone-50">
+                  Pasang di Windows &amp; Android
+                </h2>
+                <p className="text-xs font-mono text-stone-500 dark:text-stone-400 mt-0.5">
+                  {APP_INFO.appName} v{APP_INFO.version} (Build {APP_INFO.buildNumber}) · {APP_INFO.author}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowPlatformInstallModal(false)}
+                aria-label="Tutup panduan"
+                className="p-1 text-stone-500 hover:text-stone-900 dark:hover:text-stone-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-sm text-stone-700 dark:text-stone-300">
+              <div className={`p-3.5 rounded-xl border ${isWindows ? 'border-emerald-700 bg-emerald-50/50 dark:bg-emerald-950/20' : 'border-stone-200 dark:border-stone-800'}`}>
+                <div className="font-semibold flex items-center gap-2 text-stone-900 dark:text-stone-100">
+                  <Monitor className="w-4 h-4 text-emerald-800 dark:text-emerald-400" />
+                  Windows (Chrome / Edge / Installer .exe)
+                </div>
+                <p className="text-xs text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">
+                  Buka halaman utama di tab baru browser Chrome atau Microsoft Edge, lalu klik ikon <strong>Install / Pasang</strong> di bilah alamat (atau jalankan <code>npm run build:windows</code> untuk membangun file installer <code>.exe</code>).
+                </p>
+              </div>
+
+              <div className={`p-3.5 rounded-xl border ${isAndroid ? 'border-emerald-700 bg-emerald-50/50 dark:bg-emerald-950/20' : 'border-stone-200 dark:border-stone-800'}`}>
+                <div className="font-semibold flex items-center gap-2 text-stone-900 dark:text-stone-100">
+                  <Smartphone className="w-4 h-4 text-emerald-800 dark:text-emerald-400" />
+                  Android (Chrome PWA / Proyek APK Gradle)
+                </div>
+                <p className="text-xs text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">
+                  Di Chrome Android, ketuk menu <strong>&#8942; &rarr; Tambahkan ke layar utama / Instal aplikasi</strong>. Untuk file <code>.apk</code> native lengkap dengan ikon &amp; pembaruan tanpa install ulang, build folder <code>android/</code> atau gunakan workflow GitHub Actions yang telah disediakan.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowPlatformInstallModal(false)}
+              className="w-full py-2.5 text-sm font-medium rounded-lg bg-emerald-900 dark:bg-emerald-600 text-white"
+            >
+              Mengerti
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* iOS Manual Add-to-Home-Screen Guidance Modal */}
       {showIOSInstallModal && (

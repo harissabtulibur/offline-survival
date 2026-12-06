@@ -1,0 +1,22 @@
+{
+  "appName": "OFFLINE SURVIVAL INTERNET",
+  "shortName": "Survival OSI",
+  "appId": "com.harissabtulibur.offlinesurvival",
+  "windowsGuid": "d9f4a8e2-7c31-4b65-9e18-2f8a3c1d4e90",
+  "version": "1.0.0",
+  "buildNumber": 1,
+  "author": "harissabtulibur",
+  "releaseDate": "2026-12-06",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "buildNumber": 1,
+      "date": "2026-12-06",
+      "notes": [
+        "Rilis perdana lintas platform (Web PWA, Windows Desktop, dan Android APK).",
+        "Indeks 3.600 artikel praktis dalam 120 kategori berbahasa Indonesia 100% offline.",
+        "Dukungan pembaruan APK & Windows in-place tanpa install ulang dan tanpa menghapus data lokal."
+      ]
+    }
+  ]
+}

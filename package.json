@@ -1,14 +1,20 @@
 {
-  "name": "react-example",
+  "name": "offline-survival-internet",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "author": "harissabtulibur",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "version:sync": "node scripts/sync-version.mjs",
+    "bump:patch": "node scripts/sync-version.mjs --bump=patch",
+    "bump:minor": "node scripts/sync-version.mjs --bump=minor",
+    "build:android-assets": "npm run version:sync && npm run build && node scripts/copy-android-assets.mjs",
+    "build:windows": "npm run version:sync && npm run build && npm --prefix electron run dist"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

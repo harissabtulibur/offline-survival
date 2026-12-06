@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OFFLINE SURVIVAL INTERNET</string>
+    <string name="title_activity_main">OFFLINE SURVIVAL INTERNET</string>
+    <string name="package_name">com.harissabtulibur.offlinesurvival</string>
+    <string name="custom_url_scheme">com.harissabtulibur.offlinesurvival</string>
+</resources>

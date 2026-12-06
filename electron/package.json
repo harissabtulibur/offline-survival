@@ -1,0 +1,59 @@
+{
+  "name": "offline-survival-internet-desktop",
+  "version": "1.0.0",
+  "description": "OFFLINE SURVIVAL INTERNET — Desktop Windows App",
+  "author": "harissabtulibur",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "node prepare-dist.mjs && electron-builder --win nsis portable"
+  },
+  "devDependencies": {
+    "electron": "^35.1.5",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.harissabtulibur.offlinesurvival",
+    "productName": "OFFLINE SURVIVAL INTERNET",
+    "copyright": "Copyright © 2026 harissabtulibur",
+    "directories": {
+      "output": "../release/windows",
+      "buildResources": "../build"
+    },
+    "files": [
+      "main.cjs",
+      "dist/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "../build/icon.ico",
+      "artifactName": "OFFLINE-SURVIVAL-INTERNET-v${version}-${arch}-${target}.${ext}"
+    },
+    "nsis": {
+      "guid": "d9f4a8e2-7c31-4b65-9e18-2f8a3c1d4e90",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "OFFLINE SURVIVAL INTERNET",
+      "uninstallDisplayName": "OFFLINE SURVIVAL INTERNET",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

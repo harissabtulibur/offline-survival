@@ -1,4 +1,4 @@
-import { CATEGORIES, PHOTO_ASSET_INFO, resolvePhotoForCategory } from './categories';
+import { CATEGORIES, PHOTO_ASSET_INFO, resolveVerifiedPhotoForArticle } from './categories';
 import { CATALOG_Q1, RawCatalogTuple } from './catalogQ1';
 import { CATALOG_Q2 } from './catalogQ2';
 import { CATALOG_Q3 } from './catalogQ3';
@@ -20,7 +20,7 @@ import { CATALOG_FLORA_2 } from './catalogFlora2';
 import { CATALOG_FAUNA_2 } from './catalogFauna2';
 import { CATALOG_WIKI_FLORA, WIKI_FLORA_META } from './catalogWikiFlora';
 import { CATALOG_WIKI_FAUNA, WIKI_FAUNA_META } from './catalogWikiFauna';
-import { ArticleCatalogItem, WikiSpeciesMeta } from '../types/survival';
+import { ArticleCatalogItem, ImageMetadataRecord, WikiSpeciesMeta } from '../types/survival';
 
 function slugify(text: string): string {
   return text
@@ -71,15 +71,53 @@ export const ARTICLE_CATALOG: ArticleCatalogItem[] = RAW_ALL.map(
     const isJpgCat = cat.localImage.endsWith('.jpg');
     const wikiMeta = WIKI_META_BY_ID.get(id);
 
-    // Target 60%–80% photo/AI image coverage across all 13,200 articles:
-    // - 100% of Wikipedia Flora & Fauna articles (categories 301–370 = 4,200 articles)
-    // - 60% of categories 1–300 (5,400+ articles), preserving SVG plates alongside them
-    const includePhoto = categoryId >= 301 || isJpgCat || numericId % 5 < 3;
-    const photoInfo = includePhoto
-      ? isJpgCat && PHOTO_ASSET_INFO[cat.localImage]
-        ? PHOTO_ASSET_INFO[cat.localImage]
-        : resolvePhotoForCategory(cat)
-      : undefined;
+    // Strict visual verification: ONLY assign a photo if its actual visual subject depicts this object.
+    // Never force mismatched species/topic photos (e.g. heron on Komodo).
+    const verifiedPhoto = resolveVerifiedPhotoForArticle(cat, title, wikiMeta?.commonName);
+    const fallbackJpg = isJpgCat && PHOTO_ASSET_INFO[cat.localImage] && !cat.isWikiAtlas
+      ? verifiedPhoto
+      : null;
+    const photoInfo = verifiedPhoto ?? fallbackJpg;
+
+    const imageRecord: ImageMetadataRecord = photoInfo
+      ? {
+          imageId: `img-${id}`,
+          articleId: id,
+          filename: photoInfo.filename,
+          objectDepicted: photoInfo.objectDepicted,
+          caption: `${title} — ${photoInfo.objectDepicted}`,
+          sourceName: photoInfo.source,
+          sourcePageUrl: photoInfo.path,
+          sourceFileUrl: photoInfo.path,
+          creator: photoInfo.creator,
+          license: photoInfo.license,
+          accessedAt: '2026-12-07',
+          imageType: photoInfo.imageType,
+          verificationStatus: 'VERIFIED',
+          usageNote: photoInfo.usageNote,
+          aiPrompt: photoInfo.aiPrompt,
+        }
+      : {
+          imageId: `img-${id}-missing`,
+          articleId: id,
+          filename: hasSvg ? cat.localImage.split('/').pop() ?? '' : '',
+          objectDepicted: wikiMeta
+            ? `${wikiMeta.commonName} (${wikiMeta.latinName})`
+            : title,
+          caption: hasSvg
+            ? `Diagram kategori ${cat.name} (foto dokumentasi objek spesifik belum tersedia)`
+            : 'Foto dokumentasi objek belum tersedia',
+          sourceName: hasSvg ? cat.imageSource : 'Belum Ada Sumber Foto Terverifikasi',
+          sourcePageUrl: '',
+          sourceFileUrl: hasSvg ? cat.localImage : '',
+          creator: hasSvg ? 'Tim Diagram Teknis OSI' : '-',
+          license: hasSvg ? cat.imageLicense : '-',
+          accessedAt: '2026-12-07',
+          imageType: hasSvg ? 'DIAGRAM' : 'UNKNOWN',
+          verificationStatus: 'IMAGE_MISSING',
+          usageNote:
+            'Foto asli objek spesifik belum tersedia; membutuhkan foto terverifikasi (Wikimedia Commons / GBIF / iNaturalist / arsip resmi). Jangan diganti gambar acak.',
+        };
 
     return {
       id,
@@ -100,6 +138,7 @@ export const ARTICLE_CATALOG: ArticleCatalogItem[] = RAW_ALL.map(
       photoImage: photoInfo?.path,
       photoOrigin: photoInfo?.origin,
       photoSource: photoInfo?.source,
+      imageRecord,
       wikiMeta,
     };
   }

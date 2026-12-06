@@ -242,16 +242,30 @@ export async function exportStandaloneOfflineZip(
     new Set([...Object.keys(PHOTO_ASSET_INFO), ...CATEGORIES.map((c) => c.localImage)])
   );
   onProgress?.(15, `Mengemas seluruh gambar lokal offline (${uniqueImages.length} aset)...`);
-  const imageSourcesManifest: Record<string, { path: string; origin?: string; license: string; source: string }> = {};
+  const imageSourcesManifest: Record<
+    string,
+    {
+      path: string;
+      origin?: string;
+      imageType?: string;
+      creator?: string;
+      license: string;
+      source: string;
+      usageNote?: string;
+    }
+  > = {};
   for (const imgPath of uniqueImages) {
     const filename = imgPath.split('/').pop()!;
     const photoMeta = PHOTO_ASSET_INFO[imgPath];
     const matchingCat = CATEGORIES.find((c) => c.localImage === imgPath);
     imageSourcesManifest[filename] = {
       path: `assets/images/${filename}`,
-      origin: photoMeta?.origin ?? 'Ilustrasi SVG',
+      origin: photoMeta?.origin ?? 'Diagram Skematis SVG',
+      imageType: photoMeta?.imageType ?? 'DIAGRAM',
+      creator: photoMeta?.creator ?? 'Tim Diagram Teknis OSI',
       license: photoMeta?.license ?? matchingCat?.imageLicense ?? 'CC0 1.0 Public Domain',
       source: photoMeta?.source ?? matchingCat?.imageSource ?? 'Aset Dokumentasi Lapangan OFFLINE SURVIVAL INTERNET',
+      usageNote: photoMeta?.usageNote ?? 'Diagram skematis kategori (bukan foto spesies).',
     };
     try {
       const resp = await fetch(imgPath);

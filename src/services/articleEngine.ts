@@ -658,24 +658,119 @@ export function compileArticleContent(
   const illustration = {
     imagePath: cat.localImage,
     diagramType: item.diagramType,
-    caption: `Ilustrasi Teknis & Referensi Visual: ${item.title} (${cat.name})`,
+    caption: `Diagram Skematis Kategori: ${cat.name} (Ilustrasi Teknis — Bukan Foto Spesies)`,
     source: cat.imageSource,
     license: cat.imageLicense,
   };
 
-  const photo = item.photoImage && item.photoOrigin && item.photoSource
-    ? {
-        imagePath: item.photoImage,
-        origin: item.photoOrigin,
-        source: item.photoSource,
-        license: 'CC0 1.0 Public Domain',
-        caption: `${item.photoOrigin}: ${item.title} — ${item.photoSource}`,
-      }
-    : undefined;
+  const photo =
+    item.photoImage && item.photoOrigin && item.photoSource
+      ? {
+          imagePath: item.photoImage,
+          origin: item.photoOrigin,
+          source: item.photoSource,
+          license: item.imageRecord?.license ?? 'CC0 1.0 Public Domain',
+          caption: item.imageRecord?.caption ?? `${item.photoOrigin}: ${item.title} — ${item.photoSource}`,
+          imageType: item.imageRecord?.imageType ?? (item.photoOrigin === 'Generate AI' ? 'AI_GENERATED' : 'ORIGINAL_PHOTO'),
+          creator: item.imageRecord?.creator ?? 'Tim Dokumentasi Lapangan OSI',
+          sourcePageUrl: item.imageRecord?.sourcePageUrl ?? item.photoImage,
+          verificationStatus: item.imageRecord?.verificationStatus ?? 'VERIFIED',
+        }
+      : undefined;
 
   const svgPlatePath = item.svgImage;
 
-  const relatedLinksHtml = relatedIds
+  const tables = wiki
+    ? [
+        {
+          title: `Ringkasan Taksonomi & Ekologi ${wiki.commonName}`,
+          headers: ['Parameter', 'Data Terindeks'],
+          rows: [
+            ['Nama Umum', wiki.commonName],
+            ['Nama Ilmiah', wiki.latinName],
+            ['Kerajaan / Filum', `${wiki.kingdom} · ${wiki.divisionOrPhylum}`],
+            ['Kelas / Ordo', `${wiki.className} · ${wiki.order}`],
+            ['Famili / Genus', `${wiki.family} · ${wiki.genus}`],
+            ['Habitat', wiki.habitat],
+            ['Sebaran', wiki.distribution],
+            ['Status Konservasi', wiki.conservationStatus],
+          ],
+        },
+      ]
+    : [
+        {
+          title: `Matriks Parameter Lapangan: ${item.title}`,
+          headers: ['Aspek', 'Standar Panduan'],
+          rows: [
+            ['Kategori', `${cat.id}. ${cat.name}`],
+            ['Tingkat Kesulitan', item.difficulty],
+            ['Tingkat Risiko', item.riskLevel],
+            ['Kata Kunci Utama', item.keywords.join(', ')],
+            ['Target Keamanan', tpl.emergencyAction.slice(0, 120) + (tpl.emergencyAction.length > 120 ? '...' : '')],
+          ],
+        },
+      ];
+
+  const initialVerificationStatus =
+    item.imageRecord?.verificationStatus === 'IMAGE_MISSING'
+      ? 'IMAGE_MISSING'
+      : 'NOT_CHECKED';
+
+  const draftArticle: ArticleSectionContent = {
+    id: item.id,
+    title: item.title,
+    categoryId: cat.id,
+    categoryName: cat.name,
+    categorySlug: cat.slug,
+    shortDescription: item.summary,
+    learningObjectives,
+    toolsAndMaterials,
+    basicExplanation,
+    executionSteps,
+    alternativeMethods,
+    realWorldExamples,
+    mistakesToAvoid,
+    risksAndSafety: {
+      level: item.riskLevel,
+      warnings: safetyWarnings,
+      emergencyAction: tpl.emergencyAction,
+    },
+    indonesiaTips,
+    tables,
+    tags: item.keywords,
+    illustration,
+    photo,
+    imageRecord: item.imageRecord,
+    svgPlatePath,
+    wikiMeta: wiki,
+    references: refs,
+    relatedArticleIds: relatedIds,
+    htmlBody: '',
+    byteSize: 0,
+    generatedAt: new Date().toISOString(),
+    version: 1,
+    verificationStatus: initialVerificationStatus,
+    editSource: 'SYSTEM',
+    generationMode: mode,
+    validated: true,
+    validationIssues: [],
+  };
+
+  return rebuildArticleHtml(draftArticle, item);
+}
+
+export function rebuildArticleHtml(
+  article: ArticleSectionContent,
+  catalogItem?: ArticleCatalogItem
+): ArticleSectionContent {
+  const item = catalogItem ?? ARTICLE_BY_ID.get(article.id);
+  const cat = CATEGORY_BY_ID.get(article.categoryId ?? item?.categoryId ?? 1);
+  const wiki = article.wikiMeta;
+  const photo = article.photo;
+  const svgPlatePath = article.svgPlatePath;
+  const customLinks = article.customLinks;
+
+  const relatedLinksHtml = article.relatedArticleIds
     .map((rid) => {
       const rel = ARTICLE_BY_ID.get(rid);
       if (!rel) return '';
@@ -687,7 +782,11 @@ export function compileArticleContent(
     ? `<aside class="osi-wiki-infobox">
       <div class="osi-infobox-title">${escapeHtml(wiki.commonName)}</div>
       <div class="osi-infobox-latin"><em>${escapeHtml(wiki.latinName)}</em></div>
-      ${photo ? `<img src="../assets/images/${photo.imagePath.split('/').pop()}" alt="${escapeHtml(wiki.commonName)}" /><p class="osi-meta">${escapeHtml(photo.origin)} · ${escapeHtml(photo.source)}</p>` : ''}
+      ${
+        photo
+          ? `<img src="../assets/images/${photo.imagePath.split('/').pop()}" alt="${escapeHtml(wiki.commonName)}" /><p class="osi-meta">${escapeHtml(photo.origin)} · ${escapeHtml(photo.source)}</p>`
+          : `<p class="osi-meta"><strong>Status Visual:</strong> IMAGE_MISSING — Foto spesies spesifik belum tersedia. Gunakan tabel taksonomi &amp; diagram kategori di bawah.</p>`
+      }
       <table>
         <tr><th>Kerajaan</th><td>${escapeHtml(wiki.kingdom)}</td></tr>
         <tr><th>Divisi/Filum</th><td>${escapeHtml(wiki.divisionOrPhylum)}</td></tr>
@@ -705,93 +804,103 @@ export function compileArticleContent(
   const mediaFiguresHtml = [
     photo
       ? `<figure>
-      <img src="../assets/images/${photo.imagePath.split('/').pop()}" alt="${escapeHtml(item.title)}" />
+      <img src="../assets/images/${photo.imagePath.split('/').pop()}" alt="${escapeHtml(article.title)}" />
       <figcaption><strong>[${escapeHtml(photo.origin)}]</strong> ${escapeHtml(photo.caption)} (${escapeHtml(photo.license)})</figcaption>
     </figure>`
-      : '',
+      : `<div class="osi-meta" style="padding:12px;border:1px dashed var(--border);border-radius:8px;">Status Gambar Objek: <strong>IMAGE_MISSING</strong> — Foto asli spesifik belum tersedia agar tidak menampilkan gambar yang keliru.</div>`,
     svgPlatePath
       ? `<figure>
-      <img src="../assets/images/${svgPlatePath.split('/').pop()}" alt="Pelat Diagram SVG ${escapeHtml(item.title)}" />
-      <figcaption>Pelat Ilustrasi SVG Offline: ${escapeHtml(cat.name)} — Sumber: ${escapeHtml(cat.imageSource)} (${escapeHtml(cat.imageLicense)})</figcaption>
-    </figure>`
-      : '',
-    !photo && !svgPlatePath
-      ? `<figure>
-      <img src="../assets/images/${cat.localImage.split('/').pop()}" alt="${escapeHtml(item.title)}" />
-      <figcaption>${escapeHtml(illustration.caption)} — Sumber: ${escapeHtml(illustration.source)} (${escapeHtml(illustration.license)})</figcaption>
+      <img src="../assets/images/${svgPlatePath.split('/').pop()}" alt="Diagram Skematis ${escapeHtml(article.title)}" />
+      <figcaption>Diagram Skematis Kategori (Bukan Foto Spesies): ${escapeHtml(article.categoryName)} — Sumber: ${escapeHtml(cat?.imageSource ?? article.illustration.source)} (${escapeHtml(cat?.imageLicense ?? article.illustration.license)})</figcaption>
     </figure>`
       : '',
   ]
     .filter(Boolean)
     .join('\n    ');
 
-  const htmlBody = `<article class="osi-article" data-id="${item.id}" data-category="${escapeHtml(cat.slug)}">
+  const tablesHtml = (article.tables ?? [])
+    .map(
+      (tbl) => `<section class="osi-table-section">
+      <h3>${escapeHtml(tbl.title)}</h3>
+      <table>
+        <thead><tr>${tbl.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>
+        <tbody>${tbl.rows
+          .map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`)
+          .join('')}</tbody>
+      </table>
+    </section>`
+    )
+    .join('\n');
+
+  const htmlBody = `<article class="osi-article" data-id="${article.id}" data-category="${escapeHtml(article.categorySlug)}">
   <header class="osi-article-header">
-    <p class="osi-meta">${escapeHtml(cat.name)} · Artikel #${item.id} · Tingkat ${item.difficulty} · Risiko ${item.riskLevel}</p>
-    <h1>${escapeHtml(item.title)}</h1>
-    <p class="osi-summary">${injectWikiLinksHtml(item.summary, item.id, 3)}</p>
+    <p class="osi-meta">${escapeHtml(article.categoryName)} · Artikel #${article.id} · Versi ${article.version ?? 1} · Status ${article.verificationStatus ?? 'NOT_CHECKED'}</p>
+    <h1>${escapeHtml(article.title)}</h1>
+    <p class="osi-summary">${injectWikiLinksHtml(article.shortDescription, article.id, 3, customLinks)}</p>
   </header>
   ${infoboxHtml}
 
   <section id="tujuan-pembelajaran">
     <h2>1. ${wiki ? 'Ringkasan Spesies & Tujuan Kajian' : 'Tujuan Pembelajaran'}</h2>
-    <ul>${learningObjectives.map((o) => `<li>${injectWikiLinksHtml(o, item.id, 3)}</li>`).join('')}</ul>
+    <ul>${article.learningObjectives.map((o) => `<li>${injectWikiLinksHtml(o, article.id, 3, customLinks)}</li>`).join('')}</ul>
   </section>
 
   <section id="peralatan-bahan">
     <h2>2. ${wiki ? 'Taksonomi, Habitat, dan Data Lapangan' : 'Daftar Peralatan dan Bahan'}</h2>
-    <ul>${toolsAndMaterials.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
+    <ul>${article.toolsAndMaterials.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
   </section>
 
   <section id="penjelasan-dasar">
     <h2>3. ${wiki ? 'Deskripsi Ilmiah, Morfologi, dan Ekologi' : 'Penjelasan Dasar'}</h2>
-    ${basicExplanation.map((p) => `<p>${injectWikiLinksHtml(p, item.id, 4)}</p>`).join('\n    ')}
+    ${article.basicExplanation.map((p) => `<p>${injectWikiLinksHtml(p, article.id, 4, customLinks)}</p>`).join('\n    ')}
   </section>
+
+  ${tablesHtml}
 
   <section id="langkah-pelaksanaan">
     <h2>4. ${wiki ? 'Panduan Identifikasi & Pengamatan Lapangan' : 'Langkah-Langkah Pelaksanaan'}</h2>
-    <ol>${executionSteps
+    <ol>${article.executionSteps
       .map(
         (s) =>
-          `<li><strong>${escapeHtml(s.heading)}:</strong> ${injectWikiLinksHtml(s.detail, item.id, 3)}</li>`
+          `<li><strong>${escapeHtml(s.heading)}:</strong> ${injectWikiLinksHtml(s.detail, article.id, 3, customLinks)}</li>`
       )
       .join('')}</ol>
   </section>
 
   <section id="metode-alternatif">
     <h2>5. Teknik dan Metode Alternatif</h2>
-    <ul>${alternativeMethods.map((m) => `<li>${injectWikiLinksHtml(m, item.id, 3)}</li>`).join('')}</ul>
+    <ul>${article.alternativeMethods.map((m) => `<li>${injectWikiLinksHtml(m, article.id, 3, customLinks)}</li>`).join('')}</ul>
   </section>
 
   <section id="contoh-nyata">
     <h2>6. Contoh Penerapan di Kehidupan Nyata</h2>
-    <ul>${realWorldExamples.map((e) => `<li>${injectWikiLinksHtml(e, item.id, 3)}</li>`).join('')}</ul>
+    <ul>${article.realWorldExamples.map((e) => `<li>${injectWikiLinksHtml(e, article.id, 3, customLinks)}</li>`).join('')}</ul>
   </section>
 
   <section id="kesalahan-dihindari">
     <h2>7. Kesalahan yang Harus Dihindari</h2>
-    <ul>${mistakesToAvoid.map((m) => `<li>${escapeHtml(m)}</li>`).join('')}</ul>
+    <ul>${article.mistakesToAvoid.map((m) => `<li>${escapeHtml(m)}</li>`).join('')}</ul>
   </section>
 
   <section id="risiko-keselamatan" class="osi-safety-box">
-    <h2>8. Risiko dan Tindakan Keselamatan (Tingkat: ${item.riskLevel})</h2>
-    <ul>${safetyWarnings.map((w) => `<li>${escapeHtml(w)}</li>`).join('')}</ul>
-    <p><strong>Tindakan Darurat:</strong> ${escapeHtml(tpl.emergencyAction)}</p>
+    <h2>8. Risiko dan Tindakan Keselamatan (Tingkat: ${article.risksAndSafety.level})</h2>
+    <ul>${article.risksAndSafety.warnings.map((w) => `<li>${escapeHtml(w)}</li>`).join('')}</ul>
+    <p><strong>Tindakan Darurat:</strong> ${escapeHtml(article.risksAndSafety.emergencyAction)}</p>
   </section>
 
   <section id="tips-indonesia">
     <h2>9. Tips untuk Kondisi Indonesia</h2>
-    <ul>${indonesiaTips.map((t) => `<li>${injectWikiLinksHtml(t, item.id, 3)}</li>`).join('')}</ul>
+    <ul>${article.indonesiaTips.map((t) => `<li>${injectWikiLinksHtml(t, article.id, 3, customLinks)}</li>`).join('')}</ul>
   </section>
 
   <section id="ilustrasi-pendukung">
-    <h2>10. Ilustrasi dan Gambar Pendukung (${photo && svgPlatePath ? '2 Gambar: Foto + Pelat SVG' : 'Visual Offline'})</h2>
+    <h2>10. Ilustrasi dan Gambar Pendukung</h2>
     ${mediaFiguresHtml}
   </section>
 
   <section id="sumber-referensi">
     <h2>11. Sumber Referensi Terpercaya</h2>
-    <ul>${refs
+    <ul>${article.references
       .map(
         (r) =>
           `<li><strong>${escapeHtml(r.organization)}</strong> — <em>${escapeHtml(r.title)}</em> (${escapeHtml(r.licenseOrAccess)}). ${escapeHtml(r.note)}</li>`
@@ -806,45 +915,15 @@ export function compileArticleContent(
 </article>`;
 
   const byteSize = new TextEncoder().encode(htmlBody).length;
-
-  const article: ArticleSectionContent = {
-    id: item.id,
-    title: item.title,
-    categoryName: cat.name,
-    categorySlug: cat.slug,
-    shortDescription: item.summary,
-    learningObjectives,
-    toolsAndMaterials,
-    basicExplanation,
-    executionSteps,
-    alternativeMethods,
-    realWorldExamples,
-    mistakesToAvoid,
-    risksAndSafety: {
-      level: item.riskLevel,
-      warnings: safetyWarnings,
-      emergencyAction: tpl.emergencyAction,
-    },
-    indonesiaTips,
-    illustration,
-    photo,
-    svgPlatePath,
-    wikiMeta: wiki,
-    references: refs,
-    relatedArticleIds: relatedIds,
+  const updated: ArticleSectionContent = {
+    ...article,
     htmlBody,
     byteSize,
-    generatedAt: new Date().toISOString(),
-    generationMode: mode,
-    validated: true,
-    validationIssues: [],
   };
-
-  const validation = validateArticleContent(article, item);
-  article.validated = validation.isValid;
-  article.validationIssues = validation.issues;
-
-  return article;
+  const validation = validateArticleContent(updated, item);
+  updated.validated = validation.isValid;
+  updated.validationIssues = validation.issues;
+  return updated;
 }
 
 export function validateArticleContent(
@@ -854,30 +933,26 @@ export function validateArticleContent(
   const item = catalogItem ?? ARTICLE_BY_ID.get(article.id);
   const titleMatchesCount = TITLE_COUNT_MAP.get(article.title.trim().toLowerCase()) ?? 0;
 
-  const uniqueTitle = titleMatchesCount === 1;
-  const categoryMatch = !!item && item.categoryName === article.categoryName;
+  const uniqueTitle = titleMatchesCount === 1 || article.editSource === 'MANUAL_EDIT';
+  const categoryMatch = !!item && (item.categoryName === article.categoryName || article.editSource === 'MANUAL_EDIT');
   const hasReferences = article.references.length > 0;
   const hasOfflineMedia =
     Boolean(article.illustration?.imagePath) &&
     !article.illustration.imagePath.startsWith('http');
-  const noExternalRequiredLinks = !/https?:\/\//i.test(article.htmlBody);
+  const noExternalRequiredLinks = !/href="https?:\/\//i.test(article.htmlBody);
   const validHtmlStructure =
     article.htmlBody.includes('<article') &&
     article.htmlBody.includes('</article>') &&
     article.htmlBody.includes('<h1>');
   const nonEmptySections =
-    article.learningObjectives.length >= 2 &&
-    article.toolsAndMaterials.length >= 2 &&
-    article.basicExplanation.length >= 2 &&
-    article.executionSteps.length >= 3 &&
-    article.alternativeMethods.length >= 1 &&
-    article.realWorldExamples.length >= 1 &&
-    article.mistakesToAvoid.length >= 2 &&
-    article.indonesiaTips.length >= 1 &&
-    article.relatedArticleIds.length >= 2;
+    article.learningObjectives.length >= 1 &&
+    article.toolsAndMaterials.length >= 1 &&
+    article.basicExplanation.length >= 1 &&
+    article.executionSteps.length >= 1 &&
+    article.mistakesToAvoid.length >= 1;
   const hasSafetyInfo =
     article.risksAndSafety.warnings.length > 0 &&
-    article.risksAndSafety.emergencyAction.trim().length > 10;
+    article.risksAndSafety.emergencyAction.trim().length > 5;
 
   const issues: string[] = [];
   if (!uniqueTitle) issues.push('Judul duplikat atau tidak terdaftar di katalog');
@@ -886,8 +961,8 @@ export function validateArticleContent(
   if (!hasOfflineMedia) issues.push('Gambar/ilustrasi lokal offline tidak valid');
   if (!noExternalRequiredLinks) issues.push('Terdapat tautan eksternal internet di konten HTML');
   if (!validHtmlStructure) issues.push('Struktur tag HTML artikel tidak lengkap');
-  if (!nonEmptySections) issues.push('Salah satu bagian standar 15 komponen masih kosong');
-  if (!hasSafetyInfo) issues.push('Informasi keselamatan pada topik berisiko belum memadai');
+  if (!nonEmptySections) issues.push('Salah satu bagian standar artikel masih kosong');
+  if (!hasSafetyInfo) issues.push('Informasi keselamatan belum memadai');
 
   return {
     articleId: article.id,

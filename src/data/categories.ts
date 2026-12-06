@@ -21,123 +21,223 @@ export const LOCAL_IMAGES = {
 
 export interface PhotoAssetInfo {
   path: string;
+  filename: string;
   origin: PhotoOrigin;
+  imageType: 'ORIGINAL_PHOTO' | 'AI_GENERATED';
+  objectDepicted: string;
   source: string;
+  creator: string;
   license: string;
+  usageNote: string;
+  aiPrompt?: string;
 }
 
 export const PHOTO_ASSET_INFO: Record<string, PhotoAssetInfo> = {
   [LOCAL_IMAGES.hero]: {
     path: LOCAL_IMAGES.hero,
+    filename: 'hero_survival_library_1796565322809.jpg',
     origin: 'Gambar Asli',
-    source: 'Gambar Asli · Dokumentasi Studio Lapangan OSI',
+    imageType: 'ORIGINAL_PHOTO',
+    objectDepicted: 'Meja riset ensiklopedia survival offline dengan buku panduan lapangan, saringan air, peta, dan panel surya',
+    source: 'Dokumentasi Studio Lapangan OSI',
+    creator: 'Tim Dokumentasi Lapangan OSI',
     license: 'CC0 1.0 Public Domain',
+    usageNote: 'Hanya digunakan pada halaman Intro dan artikel tentang pengarsipan/perpustakaan lapangan.',
   },
   [LOCAL_IMAGES.water]: {
     path: LOCAL_IMAGES.water,
+    filename: 'cat_water_purification_1796565323196.jpg',
     origin: 'Gambar Asli',
-    source: 'Gambar Asli · Dokumentasi Studio Lapangan OSI (Sistem Bio-Pasir)',
+    imageType: 'ORIGINAL_PHOTO',
+    objectDepicted: 'Perangkat penyaringan air bio-pasir berlapis kerikil, pasir, dan arang aktif',
+    source: 'Dokumentasi Studio Lapangan OSI (Sistem Bio-Pasir)',
+    creator: 'Tim Dokumentasi Lapangan OSI',
     license: 'CC0 1.0 Public Domain',
+    usageNote: 'Hanya digunakan pada artikel penyaringan air bio-pasir, karbon aktif, dan filtrasi mekanis.',
   },
   [LOCAL_IMAGES.botany]: {
     path: LOCAL_IMAGES.botany,
+    filename: 'cat_tropical_botany_1796565323421.jpg',
     origin: 'Gambar Asli',
-    source: 'Gambar Asli · Dokumentasi Herbarium & Botani Lapangan OSI',
+    imageType: 'ORIGINAL_PHOTO',
+    objectDepicted: 'Spesimen daun dan herbarium botani tanaman obat tropis',
+    source: 'Dokumentasi Herbarium & Botani Lapangan OSI',
+    creator: 'Tim Dokumentasi Lapangan OSI',
     license: 'CC0 1.0 Public Domain',
+    usageNote: 'Hanya digunakan pada artikel morfologi tumbuhan, teknik herbarium, dan identifikasi botani.',
   },
   [LOCAL_IMAGES.solar]: {
     path: LOCAL_IMAGES.solar,
+    filename: 'cat_solar_offgrid_1796565325115.jpg',
     origin: 'Gambar Asli',
-    source: 'Gambar Asli · Dokumentasi Teknik Surya Off-Grid OSI',
+    imageType: 'ORIGINAL_PHOTO',
+    objectDepicted: 'Panel surya fotovoltaik off-grid dan sistem pengisian baterai',
+    source: 'Dokumentasi Teknik Surya Off-Grid OSI',
+    creator: 'Tim Dokumentasi Lapangan OSI',
     license: 'CC0 1.0 Public Domain',
+    usageNote: 'Hanya digunakan pada artikel panel surya fotovoltaik, MPPT/PWM, dan kelistrikan surya.',
   },
   [LOCAL_IMAGES.firstAid]: {
     path: LOCAL_IMAGES.firstAid,
+    filename: 'cat_first_aid_1796565326843.jpg',
     origin: 'Gambar Asli',
-    source: 'Gambar Asli · Dokumentasi Perlengkapan P3K Lapangan OSI',
+    imageType: 'ORIGINAL_PHOTO',
+    objectDepicted: 'Perlengkapan kotak P3K darurat berisi perban, kasa steril, antiseptik, dan alat pertolongan pertama',
+    source: 'Dokumentasi Perlengkapan P3K Lapangan OSI',
+    creator: 'Tim Dokumentasi Lapangan OSI',
     license: 'CC0 1.0 Public Domain',
+    usageNote: 'Hanya digunakan pada artikel kotak P3K, pertolongan pertama dasar, dan tas siaga bencana.',
   },
   [LOCAL_IMAGES.floraFlowers]: {
     path: LOCAL_IMAGES.floraFlowers,
+    filename: 'flora_hibiscus_orchid_1796574598023.jpg',
     origin: 'Generate AI',
-    source: 'Generate AI · Studio Visual Botani OSI',
+    imageType: 'AI_GENERATED',
+    objectDepicted: 'Ilustrasi konseptual bunga kembang sepatu merah dan anggrek tropis',
+    source: 'Ilustrasi AI · Studio Visual Botani OSI (Bukan Foto Dokumentasi Asli)',
+    creator: 'Studio Visual OSI (AI Generated)',
     license: 'CC0 1.0 Public Domain',
+    usageNote: 'Berlabel Ilustrasi AI; hanya ditampilkan pada artikel kembang sepatu atau anggrek sebagai ilustrasi konseptual.',
+    aiPrompt: 'Botanical illustration of tropical hibiscus and orchid blossoms in natural lighting',
   },
   [LOCAL_IMAGES.floraGrove]: {
     path: LOCAL_IMAGES.floraGrove,
+    filename: 'flora_bamboo_fruit_grove_1796574605580.jpg',
     origin: 'Generate AI',
-    source: 'Generate AI · Studio Visual Agroforestri & Flora OSI',
+    imageType: 'AI_GENERATED',
+    objectDepicted: 'Ilustrasi konseptual rumpun bambu dan kebun hutan tropis berlapis',
+    source: 'Ilustrasi AI · Studio Visual Agroforestri OSI (Bukan Foto Dokumentasi Asli)',
+    creator: 'Studio Visual OSI (AI Generated)',
     license: 'CC0 1.0 Public Domain',
+    usageNote: 'Berlabel Ilustrasi AI; hanya digunakan pada artikel rumpun bambu dan kebun hutan (food forest).',
+    aiPrompt: 'Tropical bamboo grove and multi-layered agroforestry fruit trees illustration',
   },
   [LOCAL_IMAGES.faunaHeron]: {
     path: LOCAL_IMAGES.faunaHeron,
+    filename: 'fauna_heron_wetland_1796574599682.jpg',
     origin: 'Generate AI',
-    source: 'Generate AI · Studio Visual Satwa Lahan Basah OSI',
+    imageType: 'AI_GENERATED',
+    objectDepicted: 'Ilustrasi AI burung kuntul/bangau putih berdiri di perairan rawa lahan basah',
+    source: 'Ilustrasi AI · Studio Visual Avifauna Lahan Basah OSI (Bukan Foto Spesies Asli)',
+    creator: 'Studio Visual OSI (AI Generated)',
     license: 'CC0 1.0 Public Domain',
+    usageNote: 'Berlabel Ilustrasi AI; HANYA cocok untuk artikel burung bangau/kuntul. Dilarang ditempatkan pada reptil, mamalia, atau spesies lain.',
+    aiPrompt: 'White egret heron standing in misty tropical wetland reeds at sunrise',
   },
   [LOCAL_IMAGES.faunaMarine]: {
     path: LOCAL_IMAGES.faunaMarine,
+    filename: 'fauna_reef_kingfisher_1796574599451.jpg',
     origin: 'Generate AI',
-    source: 'Generate AI · Studio Visual Fauna Perairan & Bahari OSI',
+    imageType: 'AI_GENERATED',
+    objectDepicted: 'Ilustrasi AI burung raja udang di dekat ekosistem terumbu karang perairan jernih',
+    source: 'Ilustrasi AI · Studio Visual Ekosistem Perairan OSI (Bukan Foto Spesies Asli)',
+    creator: 'Studio Visual OSI (AI Generated)',
     license: 'CC0 1.0 Public Domain',
+    usageNote: 'Berlabel Ilustrasi AI; hanya cocok untuk artikel burung raja udang atau ekosistem terumbu karang umum.',
+    aiPrompt: 'Kingfisher perched near clear tropical coral reef shore',
   },
   [LOCAL_IMAGES.shelter]: {
     path: LOCAL_IMAGES.shelter,
+    filename: 'survival_bamboo_shelter_1796574599585.jpg',
     origin: 'Generate AI',
-    source: 'Generate AI · Studio Visual Konstruksi & Shelter OSI',
+    imageType: 'AI_GENERATED',
+    objectDepicted: 'Ilustrasi konstruksi rangka shelter darurat berbahan bambu di hutan tropis',
+    source: 'Ilustrasi AI · Studio Visual Konstruksi Shelter OSI',
+    creator: 'Studio Visual OSI (AI Generated)',
     license: 'CC0 1.0 Public Domain',
+    usageNote: 'Berlabel Ilustrasi AI; hanya digunakan pada artikel konstruksi shelter bambu dan tempat berteduh.',
+    aiPrompt: 'Emergency bamboo A-frame shelter structure in tropical forest',
   },
   [LOCAL_IMAGES.toolkit]: {
     path: LOCAL_IMAGES.toolkit,
+    filename: 'disaster_radio_toolkit_1796574600026.jpg',
     origin: 'Generate AI',
-    source: 'Generate AI · Studio Visual Siaga Bencana & Radio OSI',
+    imageType: 'AI_GENERATED',
+    objectDepicted: 'Ilustrasi perangkat radio komunikasi darurat portabel dan perlengkapan siaga',
+    source: 'Ilustrasi AI · Studio Visual Komunikasi Darurat OSI',
+    creator: 'Studio Visual OSI (AI Generated)',
     license: 'CC0 1.0 Public Domain',
+    usageNote: 'Berlabel Ilustrasi AI; hanya digunakan pada artikel radio komunikasi darurat dan perangkat HT/SW.',
+    aiPrompt: 'Emergency multi-band hand-crank radio and field communication toolkit',
   },
 };
 
-export function resolvePhotoForCategory(cat: CategoryMeta): PhotoAssetInfo {
-  const nameLower = cat.name.toLowerCase();
-  if (cat.group === 'Fauna') {
-    if (
-      /ikan|laut|karang|pelagis|paus|lumba|penyu|buaya|moluska|krustasea|terumbu|sungai|air tawar|pesisir|bahari/.test(
-        nameLower
-      )
-    ) {
-      return PHOTO_ASSET_INFO[LOCAL_IMAGES.faunaMarine];
-    }
+/**
+ * Strict visual verification matcher: returns a PhotoAssetInfo ONLY when the image's
+ * actual visual subject depicts the specific article object. Returns null otherwise
+ * so articles without verified photos display an honest IMAGE_MISSING / Diagram notice.
+ */
+export function resolveVerifiedPhotoForArticle(
+  cat: CategoryMeta,
+  articleTitle: string,
+  commonName?: string
+): PhotoAssetInfo | null {
+  const t = `${articleTitle} ${commonName ?? ''}`.toLowerCase();
+
+  // 1. Heron / Egret wetland illustration ONLY for heron / egret / bangau / kuntul articles
+  if (/\b(bangau|kuntul|egret|heron)\b/.test(t) && !/bunga bangau/.test(t)) {
     return PHOTO_ASSET_INFO[LOCAL_IMAGES.faunaHeron];
   }
-  if (cat.group === 'Flora') {
-    if (/bunga|anggrek|hias|melati|karnivora|teratai|edelweiss|penyerbuk/.test(nameLower)) {
-      return PHOTO_ASSET_INFO[LOCAL_IMAGES.floraFlowers];
-    }
-    if (/obat|fitofarmaka|herbal|rempah|jamur|beracun|tanaman/.test(nameLower)) {
-      return PHOTO_ASSET_INFO[LOCAL_IMAGES.botany];
-    }
+
+  // 2. Reef kingfisher illustration ONLY for kingfisher / cekakak / raja udang / terumbu karang overview
+  if (/\b(raja udang|cekakak|kingfisher|terumbu karang)\b/.test(t)) {
+    return PHOTO_ASSET_INFO[LOCAL_IMAGES.faunaMarine];
+  }
+
+  // 3. Hibiscus & Orchid illustration ONLY for hibiscus / kembang sepatu / anggrek
+  if (/\b(kembang sepatu|hibiscus|anggrek)\b/.test(t)) {
+    return PHOTO_ASSET_INFO[LOCAL_IMAGES.floraFlowers];
+  }
+
+  // 4. Bamboo grove & agroforestry ONLY for bamboo grove / food forest articles (not specific cooking/non-bamboo plants)
+  if (/\b(rumpun bambu|hutan bambu|food forest|kebun hutan|agroforestri)\b/.test(t) && !cat.isWikiAtlas) {
     return PHOTO_ASSET_INFO[LOCAL_IMAGES.floraGrove];
   }
-  if (cat.id === 2 || /air|sanitasi|plambing|irigasi/.test(nameLower)) {
+
+  // 5. Bio-sand water filter photo ONLY for biosand / sand filter / activated charcoal water filtration
+  if (
+    /\b(bio-pasir|biosand|saringan pasir|karbon aktif.*saringan|saringan air.*arang|filter keramik|pemurnian air.*pasir)\b/.test(
+      t
+    )
+  ) {
     return PHOTO_ASSET_INFO[LOCAL_IMAGES.water];
   }
-  if (cat.group === 'Botani & Medis') {
-    if (/tanaman|herbal|botani|jamur|pangan/.test(nameLower)) {
-      return PHOTO_ASSET_INFO[LOCAL_IMAGES.botany];
-    }
-    return PHOTO_ASSET_INFO[LOCAL_IMAGES.firstAid];
-  }
-  if (cat.group === 'Energi & Teknik') {
-    if (/radio|komunikasi|sinyal/.test(nameLower)) {
-      return PHOTO_ASSET_INFO[LOCAL_IMAGES.toolkit];
-    }
+
+  // 6. Solar PV photo ONLY for solar panel / photovoltaic / charge controller articles
+  if (/\b(panel surya|sel surya|fotovoltaik|solar charge controller|pv off-grid)\b/.test(t)) {
     return PHOTO_ASSET_INFO[LOCAL_IMAGES.solar];
   }
-  if (cat.group === 'Konstruksi & Perkakas' || /memasak|api|tempat berteduh|tali/.test(nameLower)) {
+
+  // 7. First aid kit photo ONLY for P3K kit / DRABC / Tas Siaga Bencana / balut tekan
+  if (/\b(kotak p3k|perlengkapan p3k|prinsip dasar pertolongan pertama|tas siaga bencana|peralatan medis darurat)\b/.test(t)) {
+    return PHOTO_ASSET_INFO[LOCAL_IMAGES.firstAid];
+  }
+
+  // 8. Herbarium & botanical morphology photo ONLY for general herbarium / morphology identification guides
+  if (/\b(morfologi tumbuhan|teknik herbari|identifikasi botani|apotek hidup|toga)\b/.test(t)) {
+    return PHOTO_ASSET_INFO[LOCAL_IMAGES.botany];
+  }
+
+  // 9. Bamboo shelter illustration ONLY for bamboo shelter / A-frame / lean-to construction
+  if (/\b(shelter|a-frame|lean-to|tempat berteduh.*bambu|hunian darurat.*bambu)\b/.test(t)) {
     return PHOTO_ASSET_INFO[LOCAL_IMAGES.shelter];
   }
-  if (cat.group === 'Air & Pangan') {
-    return PHOTO_ASSET_INFO[LOCAL_IMAGES.floraGrove];
+
+  // 10. Disaster radio toolkit illustration ONLY for emergency radio / HT / antenna articles
+  if (/\b(spektrum radio|radio penerima darurat|handy talky|radio vhf|radio shortwave|antena dipole|antena j-pole)\b/.test(t)) {
+    return PHOTO_ASSET_INFO[LOCAL_IMAGES.toolkit];
   }
-  return PHOTO_ASSET_INFO[LOCAL_IMAGES.toolkit];
+
+  // 11. Field library desk photo ONLY for archival / catalog / library organization articles
+  if (/\b(pengarsipan|perpustakaan lapangan|dokumentasi kertas|penjilidan buku)\b/.test(t)) {
+    return PHOTO_ASSET_INFO[LOCAL_IMAGES.hero];
+  }
+
+  return null;
+}
+
+export function resolvePhotoForCategory(cat: CategoryMeta): PhotoAssetInfo | undefined {
+  return resolveVerifiedPhotoForArticle(cat, cat.name) ?? undefined;
 }
 
 const CORE_CATEGORIES: CategoryMeta[] = [

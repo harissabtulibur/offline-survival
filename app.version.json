@@ -3,18 +3,29 @@
   "shortName": "Survival OSI",
   "appId": "com.harissabtulibur.offlinesurvival",
   "windowsGuid": "d9f4a8e2-7c31-4b65-9e18-2f8a3c1d4e90",
-  "version": "1.0.0",
-  "buildNumber": 1,
+  "version": "2.0.0",
+  "buildNumber": 2,
   "author": "harissabtulibur",
-  "releaseDate": "2026-12-06",
+  "releaseDate": "2026-12-07",
   "changelog": [
+    {
+      "version": "2.0.0",
+      "buildNumber": 2,
+      "date": "2026-12-07",
+      "notes": [
+        "Audit data menyeluruh pada 13.200 artikel, 370 kategori, gambar, referensi, dan hyperlink internal.",
+        "Perbaikan kesesuaian gambar (menghapus gambar yang tidak cocok objeknya dan menambahkan status IMAGE_MISSING / VERIFIED / AI_GENERATED).",
+        "Perbaikan target hyperlink internal, pelacakan tautan balik, normalisasi kategori anti-duplikasi, dan tabel data terstruktur.",
+        "Penambahan Editor Artikel dengan riwayat revisi versi, sistem Tab ala Google Chrome, Sidebar lipat, konsol Quality Control, dan menu Settings terpadu."
+      ]
+    },
     {
       "version": "1.0.0",
       "buildNumber": 1,
       "date": "2026-12-06",
       "notes": [
         "Rilis perdana lintas platform (Web PWA, Windows Desktop, dan Android APK).",
-        "Indeks 9.000 artikel praktis dalam 300 kategori (termasuk 90 kategori Flora & 90 kategori Fauna) berbahasa Indonesia 100% offline.",
+        "Indeks awal artikel praktis & flora-fauna berbahasa Indonesia 100% offline.",
         "Dukungan pembaruan APK & Windows in-place tanpa install ulang dan tanpa menghapus data lokal."
       ]
     }

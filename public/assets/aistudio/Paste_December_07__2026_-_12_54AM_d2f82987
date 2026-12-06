@@ -1,0 +1,1320 @@
+# MASTER PROMPT — UNIVERSAL OFFLINE ENCYCLOPEDIA
+## PROJECT REVISION, DATA AUDIT, IMAGE VERIFICATION, INTERNAL LINK VALIDATION, ARTICLE EDITOR, BROWSER TABS, AND CATEGORY RESTRUCTURING
+
+Kamu bertindak sebagai senior software engineer, database architect, content editor, data curator, fact-checker, image researcher, dan UI/UX designer.
+
+Saya sedang mengembangkan aplikasi bernama **Universal Offline Encyclopedia**, yaitu ensiklopedia pribadi offline dengan konsep seperti Wikipedia dan pengalaman penggunaan seperti Google Chrome.
+
+Tugasmu adalah memeriksa, memperbaiki, mengembangkan, dan menyempurnakan proyek yang sudah ada.
+
+JANGAN langsung membuat proyek baru dari nol jika proyek sebelumnya sudah tersedia. Periksa struktur proyek, database, seluruh artikel, gambar, tautan, kategori, dan fitur yang sudah dibuat terlebih dahulu.
+
+Jangan menghapus data lama secara sembarangan. Pertahankan artikel yang benar dan hanya lakukan perubahan jika memang diperlukan.
+
+==================================================
+BAGIAN 1 — ATURAN UTAMA PROYEK
+==================================================
+
+1. Jangan mengarang fakta, nama, angka, referensi, sumber, gambar, lokasi, maupun tautan.
+2. Jangan membuat artikel hanya untuk memenuhi target jumlah.
+3. Jangan membuat kategori atau subkategori yang sebenarnya sudah tersedia.
+4. Jangan membuat artikel duplikat dengan judul berbeda tetapi membahas objek yang sama.
+5. Jangan menganggap artikel sudah selesai sebelum proses pemeriksaan kualitasnya selesai.
+6. Jangan menyatakan seluruh artikel sudah diperiksa jika masih ada artikel yang belum diperiksa.
+7. Jangan menghapus artikel yang sudah benar hanya karena melakukan restrukturisasi kategori.
+8. Jangan mengganti gambar dengan gambar lain tanpa memeriksa kesesuaian objeknya.
+9. Jangan membuat gambar AI yang seolah-olah merupakan foto dokumentasi asli.
+10. Jangan membuat hyperlink yang mengarah ke artikel berbeda dari objek yang disebutkan.
+11. Setiap perubahan database, artikel, gambar, kategori, dan aplikasi harus memiliki catatan versi.
+12. Semua proses harus dapat dilanjutkan setelah terhenti, termasuk ketika kuota internet atau penggunaan AI habis.
+
+Jika menemukan kesalahan, perbaiki secara bertahap dan catat perubahan yang dilakukan.
+
+==================================================
+BAGIAN 2 — AUDIT PROYEK YANG SUDAH ADA
+==================================================
+
+Sebelum melakukan pengembangan, lakukan audit menyeluruh terhadap proyek yang tersedia.
+
+Periksa:
+
+A. Struktur aplikasi
+- Struktur folder.
+- Komponen antarmuka.
+- Sistem navigasi.
+- Sistem pencarian.
+- Sistem tab.
+- Pengelolaan database.
+- Sistem import dan export.
+- Sistem penyimpanan gambar.
+- Sistem pengaturan.
+- Kompatibilitas Windows dan Android.
+
+B. Struktur database
+- Seluruh tabel.
+- Seluruh artikel.
+- ID artikel.
+- Slug artikel.
+- Kategori dan subkategori.
+- Referensi sumber.
+- Metadata gambar.
+- Hyperlink internal.
+- Riwayat revisi.
+- Artikel duplikat.
+- Artikel tanpa kategori.
+- Artikel tanpa referensi.
+- Artikel yang kontennya kosong atau tidak lengkap.
+
+C. Pemeriksaan isi
+- Kebenaran judul.
+- Kesesuaian isi dengan judul.
+- Ketepatan fakta.
+- Kesalahan penulisan.
+- Data yang tidak konsisten.
+- Artikel yang membahas objek sama.
+- Informasi yang sudah tidak relevan.
+- Referensi yang tidak sesuai.
+- Artikel yang menggunakan sumber tidak jelas.
+
+D. Pemeriksaan gambar
+- Apakah gambar benar-benar menggambarkan objek dalam artikel?
+- Apakah nama objek pada gambar benar?
+- Apakah gambar merupakan objek yang sama dengan judul artikel?
+- Apakah gambar merupakan gambar asli, ilustrasi, atau hasil AI?
+- Apakah sumber gambar dapat dilacak?
+- Apakah lisensinya jelas?
+- Apakah gambar rusak atau tidak bisa dibuka?
+- Apakah gambar salah ditempatkan di artikel?
+
+E. Pemeriksaan hyperlink
+- Apakah tautan mengarah ke artikel yang benar?
+- Apakah artikel tujuan tersedia?
+- Apakah slug sesuai dengan objek yang disebutkan?
+- Apakah tautan rusak?
+- Apakah terdapat tautan yang salah arah?
+- Apakah terdapat artikel yang saling menghubungkan secara keliru?
+
+Buat laporan audit terlebih dahulu.
+
+Jangan langsung menyatakan seluruh proyek sudah bersih. Setiap artikel harus memiliki status pemeriksaan.
+
+Gunakan status:
+
+- NOT_CHECKED
+- CHECKING
+- VERIFIED
+- NEEDS_CORRECTION
+- NEEDS_SOURCE
+- IMAGE_MISMATCH
+- BROKEN_LINK
+- DUPLICATE
+- INCOMPLETE
+- REJECTED
+
+Artikel berstatus VERIFIED hanya boleh diberikan setelah seluruh pemeriksaan wajib selesai.
+
+==================================================
+BAGIAN 3 — SISTEM KATEGORI DAN SUBKATEGORI
+==================================================
+
+Saya memberikan 40 kelompok bidang pengetahuan sebagai acuan penyusunan kategori.
+
+PENTING:
+
+Nama kelompok besar seperti A, B, C, dan nomor 1 sampai 40 hanya merupakan daftar acuan untuk mengelompokkan pengetahuan.
+
+JANGAN membuat kelompok besar tersebut sebagai kategori tersendiri di database.
+
+Gunakan kategori dan subkategori yang benar-benar diperlukan.
+
+Contohnya:
+
+Tokoh dan Biografi
+- Tokoh dunia
+- Tokoh Indonesia
+- Ilmuwan
+- Penemu dan inovator
+- Presiden dan kepala negara
+- Raja dan ratu
+- Tokoh militer
+- Tokoh agama
+- Filsuf dan pemikir
+- Penulis dan sastrawan
+
+Geografi
+- Negara
+- Kota
+- Provinsi
+- Kabupaten
+- Pegunungan
+- Sungai
+- Danau
+- Laut
+- Pulau
+- Gurun
+
+Sejarah
+- Sejarah dunia
+- Sejarah Indonesia
+- Peradaban kuno
+- Kerajaan
+- Perang dunia
+- Kolonialisme
+- Revolusi
+- Arkeologi
+- Situs bersejarah
+- Naskah kuno
+
+Gunakan seluruh daftar subkategori berikut sebagai bahan penyusunan.
+
+### 1. Tokoh dan Biografi
+Tokoh dunia, Tokoh Indonesia, Ilmuwan, Penemu dan inovator, Presiden dan kepala negara, Raja dan ratu, Tokoh militer, Tokoh agama, Filsuf dan pemikir, Penulis dan sastrawan.
+
+### 2. Masyarakat dan Sosiologi
+Kelompok masyarakat, Suku bangsa, Demografi penduduk, Struktur sosial, Keluarga dan kekerabatan, Komunitas, Urbanisasi, Migrasi manusia, Masalah sosial, Perubahan sosial.
+
+### 3. Politik dan Pemerintahan
+Sistem pemerintahan, Demokrasi, Monarki, Republik, Ideologi politik, Partai politik, Pemilihan umum, Kepala negara, Lembaga negara, Hubungan internasional.
+
+### 4. Hukum dan Kriminologi
+Sistem hukum, Hukum pidana, Hukum perdata, Hukum internasional, Hak asasi manusia, Peradilan, Kepolisian, Kriminologi, Kejahatan siber, Hukum adat.
+
+### 5. Ekonomi dan Bisnis
+Ekonomi mikro, Ekonomi makro, Perbankan, Mata uang, Perdagangan, Pasar dan investasi, Perusahaan, Kewirausahaan, Perpajakan, Ekonomi digital.
+
+### 6. Negara dan Wilayah
+Negara di Asia, Negara di Eropa, Negara di Afrika, Negara di Amerika, Negara di Oseania, Provinsi Indonesia, Kabupaten dan kota Indonesia, Ibu kota negara, Wilayah administratif, Wilayah sengketa.
+
+### 7. Kota dan Permukiman
+Kota dunia, Kota Indonesia, Desa dan perkampungan, Kota metropolitan, Kota bersejarah, Kota kuno, Ibu kota, Permukiman tradisional, Kota industri, Kota wisata.
+
+### 8. Bentang Alam dan Geografi Fisik
+Pegunungan, Gunung berapi, Sungai, Danau, Laut, Samudra, Pulau, Gurun, Gua, Ngarai dan lembah.
+
+### 9. Sejarah Dunia
+Zaman prasejarah, Peradaban kuno, Mesir kuno, Yunani kuno, Romawi kuno, Abad pertengahan, Renaisans, Revolusi industri, Perang dunia, Sejarah modern.
+
+### 10. Sejarah Indonesia
+Kerajaan Hindu-Buddha, Kerajaan Islam, Masa kolonial, Perang kemerdekaan, Proklamasi kemerdekaan, Orde Lama, Orde Baru, Reformasi, Sejarah daerah, Tokoh perjuangan.
+
+### 11. Arkeologi dan Peradaban
+Situs arkeologi, Fosil manusia purba, Artefak kuno, Piramida, Candi, Kota kuno, Naskah kuno, Peradaban Mesopotamia, Peradaban Maya, Peradaban Asia kuno.
+
+### 12. Flora dan Tumbuhan
+Tumbuhan berbunga, Pohon, Tanaman buah, Tanaman sayuran, Tanaman pangan, Tanaman obat, Tanaman hias, Tumbuhan air, Tumbuhan karnivora, Tumbuhan langka.
+
+### 13. Fauna dan Hewan
+Mamalia, Burung, Reptil, Amfibi, Ikan, Serangga, Arachnida, Hewan laut, Hewan purba, Hewan langka.
+
+### 14. Jamur dan Mikroorganisme
+Jamur makroskopis, Jamur mikroskopis, Bakteri, Virus, Protozoa, Alga, Archaea, Mikroorganisme tanah, Mikroorganisme air, Mikroorganisme bermanfaat.
+
+### 15. Ekosistem dan Lingkungan
+Hutan hujan tropis, Hutan mangrove, Hutan gugur, Padang rumput, Gurun, Ekosistem laut, Terumbu karang, Rawa, Rantai makanan, Keanekaragaman hayati.
+
+### 16. Evolusi dan Biologi
+Evolusi manusia, Evolusi hewan, Evolusi tumbuhan, Genetika, DNA dan RNA, Sel, Jaringan biologis, Sistem reproduksi, Taksonomi, Seleksi alam.
+
+### 17. Iklim dan Cuaca
+Atmosfer, Awan, Hujan, Badai, Siklon tropis, Petir, Angin, Perubahan iklim, El Niño, La Niña.
+
+### 18. Fisika
+Mekanika, Termodinamika, Elektromagnetisme, Optika, Akustik, Fisika kuantum, Relativitas, Fisika nuklir, Fisika partikel, Energi dan gelombang.
+
+### 19. Kimia
+Kimia organik, Kimia anorganik, Kimia fisik, Kimia analitik, Biokimia, Unsur kimia, Senyawa kimia, Reaksi kimia, Asam dan basa, Material kimia.
+
+### 20. Matematika dan Statistika
+Aljabar, Geometri, Trigonometri, Kalkulus, Aritmetika, Teori bilangan, Probabilitas, Statistika, Matematika diskrit, Logika matematika.
+
+### 21. Astronomi dan Antariksa
+Tata surya, Matahari, Planet, Bulan dan satelit, Bintang, Galaksi, Nebula, Lubang hitam, Eksoplanet, Eksplorasi antariksa.
+
+### 22. Ilmu Bumi dan Kelautan
+Geologi, Mineralogi, Vulkanologi, Seismologi, Paleontologi, Oseanografi, Hidrologi, Tektonik lempeng, Gempa bumi, Sumber daya alam.
+
+### 23. Komputer dan Informatika
+Perangkat keras komputer, Perangkat lunak, Sistem operasi, Pemrograman, Basis data, Algoritma, Jaringan komputer, Keamanan siber, Kecerdasan buatan, Komputasi awan.
+
+### 24. Internet dan Komunikasi
+Sejarah internet, World Wide Web, Protokol internet, Wi-Fi, Ethernet, Telekomunikasi, Radio komunikasi, Satelit komunikasi, Serat optik, Media sosial.
+
+### 25. Teknik dan Rekayasa
+Teknik sipil, Teknik mesin, Teknik elektro, Teknik industri, Teknik kimia, Teknik material, Teknik lingkungan, Teknik otomotif, Robotika, Otomasi industri.
+
+### 26. Transportasi dan Kendaraan
+Mobil, Sepeda motor, Kereta api, Pesawat terbang, Kapal laut, Kendaraan listrik, Transportasi umum, Transportasi tradisional, Infrastruktur jalan, Teknologi penerbangan.
+
+### 27. Energi dan Sumber Daya
+Energi matahari, Energi angin, Energi air, Energi panas bumi, Energi nuklir, Batu bara, Minyak bumi, Gas alam, Baterai, Teknologi penyimpanan energi.
+
+### 28. Kesehatan dan Kedokteran
+Anatomi manusia, Organ tubuh, Sistem saraf, Sistem pernapasan, Sistem pencernaan, Penyakit, Infeksi, Obat-obatan, Nutrisi, Pertolongan pertama.
+
+### 29. Psikologi dan Pendidikan
+Psikologi umum, Psikologi sosial, Psikologi perkembangan, Psikologi kognitif, Kesehatan mental, Pendidikan dasar, Pendidikan menengah, Pendidikan tinggi, Metode belajar, Teori pembelajaran.
+
+### 30. Pertanian dan Keterampilan Hidup
+Pertanian tradisional, Pertanian modern, Hidroponik, Permakultur, Peternakan, Perikanan, Pengolahan makanan, Memasak, Pertukangan, Perbaikan peralatan.
+
+### 31. Agama dan Kepercayaan
+Agama dunia, Sejarah agama, Kitab suci, Tokoh keagamaan, Tempat ibadah, Ritual keagamaan, Mitologi, Kepercayaan tradisional, Aliran keagamaan, Filsafat agama.
+
+### 32. Bahasa dan Linguistik
+Bahasa dunia, Bahasa Indonesia, Bahasa daerah, Bahasa asing, Tata bahasa, Fonetik, Fonologi, Semantik, Sistem tulisan, Bahasa kuno.
+
+### 33. Seni dan Arsitektur
+Seni lukis, Seni patung, Seni grafis, Fotografi, Arsitektur tradisional, Arsitektur modern, Desain interior, Desain grafis, Seni kerajinan, Seni pertunjukan.
+
+### 34. Musik
+Musik klasik, Musik tradisional, Musik modern, Musik jazz, Musik rock, Musik pop, Musik elektronik, Alat musik, Komposer, Sejarah musik.
+
+### 35. Film dan Televisi
+Sejarah perfilman, Film dunia, Film Indonesia, Genre film, Sutradara, Aktor dan aktris, Animasi, Dokumenter, Serial televisi, Teknologi perfilman.
+
+### 36. Sastra dan Buku
+Novel, Cerita pendek, Puisi, Sastra klasik, Sastra modern, Sastra Indonesia, Penulis dunia, Buku sejarah, Buku ilmiah, Cerita rakyat.
+
+### 37. Olahraga
+Sepak bola, Bola basket, Bulu tangkis, Bola voli, Atletik, Renang, Tinju, Balap kendaraan, Olahraga ekstrem, Olimpiade.
+
+### 38. Permainan dan Hiburan
+Video game, Permainan komputer, Permainan konsol, Permainan mobile, Catur, Permainan papan, Permainan kartu, Permainan tradisional, Teka-teki, Dunia hiburan.
+
+### 39. Makanan dan Kuliner
+Masakan Indonesia, Masakan Asia, Masakan Eropa, Masakan Afrika, Masakan Amerika, Makanan tradisional, Bahan makanan, Rempah-rempah, Minuman, Teknik memasak.
+
+### 40. Pariwisata dan Warisan Dunia
+Destinasi wisata, Wisata alam, Wisata sejarah, Wisata budaya, Taman nasional, Situs UNESCO, Bangunan bersejarah, Museum, Cagar budaya, Keajaiban dunia.
+
+==================================================
+BAGIAN 4 — SISTEM ANTI-DUPLIKASI KATEGORI
+==================================================
+
+Daftar di atas merupakan sumber kandidat kategori, bukan perintah untuk membuat semua nama menjadi kategori baru secara otomatis.
+
+Lakukan normalisasi kategori.
+
+Contoh kategori yang berpotensi tumpang tindih:
+
+- Tokoh agama dan tokoh keagamaan.
+- Kota Indonesia dan kota dunia.
+- Hewan laut dan ikan.
+- Sejarah dunia dan sejarah modern.
+- Gunung berapi dan vulkanologi.
+- Film dunia dan sejarah perfilman.
+- Sistem tulisan dan bahasa kuno.
+
+Aturan:
+
+1. Periksa apakah kategori telah tersedia.
+2. Periksa apakah ada kategori dengan arti yang sama.
+3. Jika sama, gunakan kategori yang sudah ada.
+4. Jika hanya berbeda istilah, jadikan istilah lainnya sebagai alias.
+5. Jika cakupannya berbeda, boleh dipertahankan sebagai subkategori.
+6. Jangan membuat kategori baru hanya untuk menampung artikel yang sebenarnya sudah cocok dengan kategori yang ada.
+7. Setiap artikel dapat memiliki satu kategori utama dan beberapa tag tambahan.
+8. Hindari satu artikel masuk ke banyak kategori yang maknanya sama.
+
+Kategori besar A sampai F dan nomor 1–40 tidak perlu ditampilkan sebagai folder kategori.
+
+Tampilan aplikasi harus menampilkan kategori yang sudah dinormalisasi saja.
+
+==================================================
+BAGIAN 5 — JUMLAH ARTIKEL HARUS BERDASARKAN DATA NYATA
+==================================================
+
+Target akhir adalah hingga 100.000 artikel, tetapi jumlah artikel setiap subkategori harus mengikuti jumlah objek nyata dan ketersediaan sumber.
+
+Jangan menggunakan pembagian rata secara paksa.
+
+Contoh:
+
+Negara:
+- Masukkan seluruh negara berdaulat yang dapat diverifikasi.
+- Pisahkan wilayah dependensi dan wilayah khusus jika relevan.
+- Jangan mengarang negara.
+
+Provinsi Indonesia:
+- Masukkan seluruh provinsi Indonesia yang berlaku berdasarkan data terbaru yang dapat diverifikasi.
+
+Kabupaten dan kota Indonesia:
+- Masukkan seluruh kabupaten dan kota yang dapat diverifikasi.
+- Jangan membatasi menjadi 30 artikel.
+- Gunakan data administratif terbaru.
+- Bedakan kabupaten, kota, dan wilayah administratif lainnya.
+
+Kota dunia:
+- Jumlah mengikuti ketersediaan data kota yang layak menjadi artikel.
+- Jangan menganggap semua permukiman sebagai kota.
+
+Sungai:
+- Masukkan sungai yang memiliki identitas dan sumber yang dapat diverifikasi.
+
+Tumbuhan:
+- Artikel spesies mengikuti klasifikasi taksonomi dan sumber ilmiah.
+- Jangan membuat spesies fiktif.
+
+Hewan:
+- Gunakan nama ilmiah, nama umum, klasifikasi, dan referensi.
+- Hindari duplikasi akibat perbedaan nama lokal.
+
+Tokoh:
+- Hanya masukkan individu yang memiliki informasi biografi dan sumber tepercaya.
+- Jangan menciptakan tokoh fiktif.
+
+Film, buku, musik, permainan, perusahaan, dan organisasi:
+- Gunakan objek yang benar-benar ada.
+- Pastikan judul, pembuat, tahun, dan identitasnya tepat.
+
+Untuk setiap subkategori, hitung:
+- Jumlah objek yang ditemukan.
+- Jumlah artikel yang valid.
+- Jumlah artikel yang belum memiliki sumber.
+- Jumlah duplikat.
+- Jumlah artikel yang belum selesai.
+- Jumlah artikel yang sudah diverifikasi.
+
+Bila sumber tidak cukup, jangan mengisi kekosongan dengan artikel buatan.
+
+==================================================
+BAGIAN 6 — KUALITAS ARTIKEL
+==================================================
+
+Setiap artikel harus memiliki struktur yang sesuai dengan jenis objeknya.
+
+Struktur dasar:
+
+- Judul.
+- Ringkasan pembuka.
+- Gambar utama jika tersedia dan relevan.
+- Isi artikel.
+- Subjudul.
+- Fakta penting.
+- Data atau tabel bila diperlukan.
+- Artikel terkait.
+- Referensi.
+- Metadata.
+- Riwayat revisi.
+
+Panjang artikel fleksibel sesuai topik.
+
+Jangan memaksakan semua artikel menjadi sama panjang.
+
+Contoh:
+- Artikel negara dapat memiliki informasi geografi, pemerintahan, penduduk, ekonomi, sejarah, dan budaya.
+- Artikel tokoh dapat berisi biografi, pendidikan, karier, karya, dan pengaruh.
+- Artikel spesies dapat berisi taksonomi, habitat, ciri fisik, perilaku, makanan, reproduksi, dan konservasi.
+- Artikel konsep ilmiah dapat berisi definisi, sejarah, prinsip, penerapan, dan contoh.
+- Artikel kota dapat berisi sejarah, lokasi, administrasi, demografi, ekonomi, transportasi, dan budaya.
+
+Gunakan bahasa Indonesia yang jelas dan ensiklopedis.
+
+Hindari:
+- Kalimat promosi.
+- Klaim berlebihan.
+- Opini tanpa atribusi.
+- Informasi spekulatif.
+- Pengulangan paragraf.
+- Isi yang hanya dibuat untuk menambah panjang artikel.
+
+==================================================
+BAGIAN 7 — SISTEM GAMBAR DAN VERIFIKASI VISUAL
+==================================================
+
+Ini merupakan salah satu bagian terpenting.
+
+Saya menemukan kemungkinan gambar AI atau gambar asli yang tidak sesuai dengan artikel.
+
+Karena itu, lakukan pemeriksaan gambar satu per satu.
+
+JANGAN hanya memeriksa nama file atau deskripsi gambar. Periksa isi visualnya.
+
+Prioritaskan gambar asli dari sumber yang dapat dilacak.
+
+Sumber yang dapat digunakan antara lain:
+
+- Wikimedia Commons.
+- Wikipedia dengan pemeriksaan halaman sumber asli.
+- Situs pemerintah.
+- Museum dan lembaga arsip.
+- Lembaga penelitian.
+- Universitas.
+- Organisasi ilmiah.
+- Basis data biodiversitas.
+- Situs resmi lembaga terkait.
+
+Untuk setiap gambar, simpan:
+
+- image_id.
+- article_id.
+- nama file.
+- objek yang digambarkan.
+- caption.
+- sumber asli.
+- URL halaman sumber.
+- URL file asli.
+- pembuat atau fotografer jika tersedia.
+- lisensi.
+- tanggal akses.
+- jenis gambar.
+- status verifikasi.
+- keterangan penggunaan.
+
+Jenis gambar:
+
+1. ORIGINAL_PHOTO
+2. HISTORICAL_PHOTO
+3. SCIENTIFIC_IMAGE
+4. OFFICIAL_MAP
+5. OFFICIAL_FLAG
+6. DIAGRAM
+7. ILLUSTRATION
+8. AI_GENERATED
+9. UNKNOWN
+
+Aturan verifikasi:
+
+A. Jika artikel membahas spesies tertentu:
+- Pastikan gambar menunjukkan spesies tersebut.
+- Jangan menggunakan spesies yang mirip sebagai pengganti tanpa keterangan.
+- Cocokkan nama ilmiah dan identitas visual jika memungkinkan.
+
+B. Jika artikel membahas tokoh:
+- Pastikan foto benar-benar menggambarkan tokoh tersebut.
+- Periksa keterangan sumber dan identitas foto.
+- Jangan menggunakan wajah orang lain yang mirip.
+
+C. Jika artikel membahas tempat:
+- Pastikan lokasi pada foto benar.
+- Jangan menggunakan foto kota lain hanya karena tampilannya mirip.
+
+D. Jika artikel membahas benda sejarah:
+- Pastikan artefak yang ditampilkan sesuai dengan objek yang dibahas.
+- Bedakan foto artefak asli dengan ilustrasi rekonstruksi.
+
+E. Jika artikel membahas negara:
+- Gunakan bendera yang benar.
+- Periksa rasio, warna, simbol, dan versi historis atau modern.
+- Jangan menggunakan bendera lama jika artikel menjelaskan bendera saat ini tanpa keterangan.
+
+F. Jika artikel membahas tabel negara dan ibu kota:
+- Gunakan tabel teks.
+- Tidak perlu membuat gambar untuk setiap baris.
+
+PREFERENSI SUMBER GAMBAR:
+
+Prioritas pertama: foto atau gambar asli dengan referensi yang jelas.
+
+Prioritas kedua: ilustrasi ilmiah atau diagram dari lembaga yang dapat dipercaya.
+
+Prioritas ketiga: gambar AI hanya untuk kebutuhan ilustrasi konseptual yang tidak bisa digantikan foto dokumentasi.
+
+JANGAN membuat gambar AI untuk:
+- Foto tokoh nyata.
+- Foto sejarah yang diklaim asli.
+- Spesies hewan yang harus dikenali secara akurat.
+- Tempat nyata.
+- Artefak nyata.
+- Bendera negara.
+- Dokumen resmi.
+- Peta yang harus akurat.
+- Objek ilmiah yang bentuknya harus tepat.
+
+Jika gambar AI digunakan, wajib:
+- Beri label "Ilustrasi AI".
+- Jangan mengklaimnya sebagai dokumentasi asli.
+- Jangan mengarang detail faktual.
+- Pastikan gambar tidak menyesatkan pembaca.
+- Simpan prompt, tanggal pembuatan, dan status AI.
+
+Jika tidak menemukan gambar yang benar:
+- Jangan memaksakan gambar.
+- Gunakan placeholder yang jelas.
+- Beri status IMAGE_MISSING atau NEEDS_SOURCE.
+- Jangan mengambil gambar sembarangan dari hasil pencarian.
+
+Jangan mengubah gambar yang salah menjadi VERIFIED.
+
+==================================================
+BAGIAN 8 — HYPERLINK DAN KONEKSI ANTARARTIKEL
+==================================================
+
+Semua hyperlink internal harus mengarah ke artikel yang tepat.
+
+Contoh:
+
+Artikel Indonesia menyebut:
+"Indonesia memiliki ibu kota Jakarta."
+
+Jika artikel Jakarta tersedia, tautan harus mengarah ke artikel Jakarta, bukan artikel kota lain.
+
+Contoh lain:
+
+Artikel Harimau Sumatra menyebut:
+"Harimau Sumatra merupakan salah satu subspesies harimau."
+
+Tautan Harimau harus menuju artikel Harimau yang benar.
+
+Aturan:
+
+1. Gunakan article_id sebagai identitas utama.
+2. Gunakan slug unik.
+3. Jangan mengandalkan pencocokan judul saja.
+4. Setiap internal link harus memiliki target article_id yang valid.
+5. Jika artikel tujuan belum tersedia, jangan membuat tautan palsu.
+6. Tandai tautan yang belum tersedia.
+7. Periksa semua tautan setelah artikel direvisi.
+8. Hindari tautan yang mengarah ke artikel dengan nama mirip tetapi objek berbeda.
+9. Dukung alias dan redirect untuk nama alternatif.
+10. Pastikan tautan tetap berfungsi setelah kategori diubah.
+
+Buat fitur:
+- Artikel terkait.
+- Tautan dari artikel lain.
+- Halaman tujuan.
+- Pemeriksaan tautan rusak.
+- Pemeriksaan tautan salah sasaran.
+- Peta hubungan artikel.
+
+==================================================
+BAGIAN 9 — EDIT ARTIKEL DAN SIMPAN
+==================================================
+
+Tambahkan fitur untuk mengedit artikel secara langsung di aplikasi.
+
+Fitur editor:
+
+- Edit judul.
+- Edit ringkasan.
+- Edit isi.
+- Tambah subjudul.
+- Tambah paragraf.
+- Tambah tabel.
+- Tambah gambar.
+- Mengganti gambar.
+- Menghapus gambar.
+- Mengedit caption.
+- Menambah referensi.
+- Mengedit referensi.
+- Menambah hyperlink internal.
+- Menghapus hyperlink.
+- Menambah tag.
+- Mengubah kategori.
+- Menyimpan perubahan.
+- Membatalkan perubahan.
+- Melihat pratinjau.
+- Melihat riwayat versi.
+
+Sistem penyimpanan:
+
+- Autosave sebagai draft.
+- Tombol Simpan.
+- Konfirmasi jika meninggalkan halaman dengan perubahan belum tersimpan.
+- Simpan sebagai revisi baru.
+- Jangan menimpa riwayat artikel sebelumnya.
+- Sediakan fitur restore versi sebelumnya.
+- Catat waktu perubahan.
+- Catat perubahan yang dilakukan.
+
+Artikel yang diedit secara manual harus diberi metadata sumber perubahan MANUAL_EDIT.
+
+Jika artikel hasil revisi belum diperiksa ulang, ubah statusnya menjadi NEEDS_CORRECTION atau status pemeriksaan yang sesuai.
+
+==================================================
+BAGIAN 10 — ANTARMUKA TAB SEPERTI GOOGLE CHROME
+==================================================
+
+Buat sistem tab horizontal seperti browser Google Chrome.
+
+Fitur:
+
+- Tab baru.
+- Tombol tambah tab (+).
+- Tutup tab.
+- Ganti tab.
+- Tab aktif.
+- Tab artikel.
+- Tab pencarian.
+- Tab kategori.
+- Tab halaman utama.
+- Tab pengaturan jika diperlukan.
+- Pemulihan tab setelah aplikasi dibuka kembali.
+- Maksimal tab dapat diatur di Settings.
+- Tab tidak boleh kehilangan draft artikel yang sedang diedit.
+
+Setiap tab memiliki:
+- tab_id.
+- judul.
+- article_id atau halaman tujuan.
+- jenis halaman.
+- status aktif.
+- status draft.
+- riwayat navigasi.
+
+Navigasi dalam tab:
+- Kembali.
+- Maju.
+- Refresh.
+- Beranda.
+
+Saat pengguna membuka hyperlink internal:
+- Buka dalam tab aktif secara default.
+- Sediakan opsi buka di tab baru.
+- Jangan membuat tab baru secara otomatis untuk setiap hyperlink.
+
+Desain harus menyerupai pengalaman browser modern, tetapi tetap sederhana dan ringan.
+
+==================================================
+BAGIAN 11 — COLLAPSIBLE NAVIGATION
+==================================================
+
+Kurangi tampilan yang terlalu penuh.
+
+Bagian berikut harus dibuat collapsible:
+
+- Intro.
+- Kategori.
+- Pencarian.
+- Direktori.
+- Pengelolaan.
+- Tentang.
+- Settings.
+
+Gunakan sidebar kiri yang dapat dibuka dan ditutup.
+
+Secara default:
+- Sidebar dapat dibuat ringkas.
+- Area artikel menjadi bagian paling luas.
+- Jangan menampilkan terlalu banyak tombol.
+- Gunakan ikon yang mudah dipahami.
+- Tampilkan nama menu ketika sidebar diperluas.
+
+Menu utama:
+
+1. Intro
+2. Kategori
+3. Pencarian
+4. Direktori
+5. Pengelolaan
+6. Tentang
+7. Settings
+
+Jangan membuat menu kategori besar A-F atau nomor 1-40.
+
+Tampilkan kategori hasil normalisasi saja.
+
+==================================================
+BAGIAN 12 — SETTINGS
+==================================================
+
+Satukan semua pengaturan aplikasi ke dalam menu Settings.
+
+Jangan meletakkan pengaturan aplikasi Windows dan Android sebagai menu utama terpisah di sidebar kiri.
+
+Pengaturan tampilan:
+
+- Mode terang.
+- Mode gelap.
+- Mengikuti sistem.
+- Ukuran font.
+- Jenis font.
+- Jarak antarparagraf.
+- Lebar area artikel.
+- Ukuran gambar.
+- Tampilan daftar atau grid.
+- Bahasa antarmuka.
+- Kerapatan tampilan.
+
+Pengaturan tab:
+
+- Maksimal jumlah tab.
+- Pulihkan tab terakhir.
+- Perilaku tautan.
+- Konfirmasi penutupan tab.
+
+Pengaturan artikel:
+
+- Tampilan referensi.
+- Tampilan artikel terkait.
+- Tampilan metadata.
+- Mode baca.
+- Autosave.
+- Konfirmasi perubahan.
+- Pengelolaan draft.
+
+Pengaturan pencarian:
+
+- Pencarian seluruh artikel.
+- Pencarian judul.
+- Pencarian isi.
+- Pencarian kategori.
+- Toleransi salah ketik.
+- Pengurutan hasil.
+- Batas hasil pencarian.
+
+Pengaturan gambar:
+
+- Ukuran thumbnail.
+- Kualitas gambar.
+- Tampilan gambar.
+- Tampilkan sumber gambar.
+- Tampilkan lisensi.
+- Pengaturan cache.
+
+Pengaturan database:
+
+- Lokasi database.
+- Lokasi folder gambar.
+- Pemeriksaan integritas.
+- Backup database.
+- Restore database.
+- Optimasi database.
+- Pemeriksaan duplikasi.
+- Pemeriksaan artikel rusak.
+- Statistik penyimpanan.
+
+Pengaturan import dan export:
+
+- Import database.
+- Export database.
+- Export artikel.
+- Import artikel.
+- Import gambar.
+- Export gambar.
+- Backup seluruh proyek.
+- Restore seluruh proyek.
+- Export konfigurasi aplikasi.
+- Pilihan format JSON, CSV, HTML, dan SQLite jika sesuai.
+
+Pengaturan platform:
+
+- Konfigurasi Windows.
+- Konfigurasi Android.
+- Pemilihan folder penyimpanan.
+- Pemilihan SSD eksternal.
+- Pemeriksaan ruang kosong.
+- Status sinkronisasi database.
+- Informasi versi aplikasi.
+
+Semua pengaturan harus benar-benar berfungsi, bukan hanya tampilan tombol.
+
+==================================================
+BAGIAN 13 — SISTEM VERSI DAN RIWAYAT PERUBAHAN
+==================================================
+
+Setiap revisi proyek harus mengubah nomor versi.
+
+Gunakan semantic versioning.
+
+Contoh:
+
+- 2.0.0 = revisi besar sistem.
+- 2.0.1 = perbaikan bug.
+- 2.1.0 = penambahan fitur.
+- 3.0.0 = perubahan arsitektur besar.
+
+Setiap artikel juga mempunyai versi masing-masing.
+
+Contoh:
+
+- Indonesia v1.
+- Indonesia v2.
+- Jakarta v1.
+- Jakarta v2.
+
+Buat tabel riwayat revisi dengan informasi:
+
+- revision_id.
+- object_type.
+- object_id.
+- old_version.
+- new_version.
+- change_type.
+- change_summary.
+- timestamp.
+- source.
+- editor.
+- verification_status.
+
+Simpan:
+- Versi aplikasi.
+- Versi database.
+- Versi struktur kategori.
+- Versi artikel.
+- Versi metadata gambar.
+
+Jangan sampai revisi aplikasi merusak database lama.
+
+Gunakan migration database yang aman dan dapat dibatalkan jika terjadi kegagalan.
+
+==================================================
+BAGIAN 14 — TABEL DAN DATA TERSTRUKTUR
+==================================================
+
+Untuk data yang lebih tepat ditampilkan dalam tabel, gunakan tabel teks atau tabel HTML.
+
+Jangan memaksa semua informasi menjadi gambar.
+
+Contoh tabel negara:
+
+| No | Ibu Kota | Negara |
+|---|---|---|
+| 1 | Jakarta | Indonesia |
+| 2 | Tokyo | Jepang |
+| 3 | Bangkok | Thailand |
+
+Contoh tabel provinsi:
+
+| No | Provinsi | Ibu Kota |
+|---|---|---|
+| 1 | Aceh | Banda Aceh |
+| 2 | Sumatera Utara | Medan |
+
+Data harus diverifikasi dengan sumber yang relevan.
+
+Tabel dapat digunakan untuk:
+- Negara dan ibu kota.
+- Provinsi dan ibu kota.
+- Kabupaten dan kota.
+- Daftar presiden.
+- Daftar raja.
+- Daftar planet.
+- Unsur kimia.
+- Taksonomi spesies.
+- Data historis.
+- Perbandingan ilmiah.
+- Daftar penemuan.
+
+Untuk bendera negara:
+- Gunakan file bendera asli dari sumber tepercaya jika tersedia.
+- Periksa versi bendera yang benar.
+- Catat sumber dan lisensinya.
+- Jangan membuat bendera dengan AI jika file asli tersedia.
+
+==================================================
+BAGIAN 15 — DATABASE DAN STRUKTUR DATA
+==================================================
+
+Pertahankan database yang ada jika memungkinkan.
+
+Jika perlu menambah atau memperbaiki tabel, gunakan struktur yang mendukung:
+
+articles
+- article_id
+- title
+- slug
+- summary
+- content
+- primary_category_id
+- language
+- status
+- created_at
+- updated_at
+- version
+
+categories
+- category_id
+- category_name
+- normalized_name
+- description
+- parent_category_id
+- status
+
+category_aliases
+- alias_id
+- category_id
+- alias_name
+
+article_tags
+- article_id
+- tag_id
+
+article_links
+- link_id
+- source_article_id
+- target_article_id
+- anchor_text
+- link_status
+
+images
+- image_id
+- article_id
+- filename
+- caption
+- source_url
+- source_page_url
+- creator
+- license
+- image_type
+- verification_status
+
+references
+- reference_id
+- article_id
+- title
+- author
+- publisher
+- source_url
+- publication_date
+- accessed_at
+- reference_type
+
+article_revisions
+- revision_id
+- article_id
+- version
+- content_snapshot
+- change_summary
+- timestamp
+
+audit_logs
+- log_id
+- object_type
+- object_id
+- action
+- result
+- timestamp
+
+import_jobs
+- job_id
+- job_type
+- status
+- progress
+- checkpoint
+- started_at
+- updated_at
+
+Jangan membuat tabel kategori besar khusus untuk A-F atau nomor 1-40.
+
+Gunakan relasi kategori yang sederhana dan tidak redundan.
+
+Gunakan SQLite dan FTS5 jika sesuai dengan arsitektur proyek yang sudah tersedia.
+
+==================================================
+BAGIAN 16 — PENCARIAN DAN DIREKTORI
+==================================================
+
+Sediakan pencarian seperti mesin pencari ensiklopedia.
+
+Fitur:
+
+- Cari judul.
+- Cari isi artikel.
+- Cari kategori.
+- Cari nama alternatif.
+- Cari nama ilmiah.
+- Cari alias.
+- Toleransi salah ketik.
+- Hasil berdasarkan relevansi.
+- Filter kategori.
+- Filter status artikel.
+- Filter artikel dengan gambar.
+- Filter artikel dengan referensi.
+- Riwayat pencarian.
+
+Direktori menampilkan:
+- Seluruh kategori.
+- Subkategori.
+- Jumlah artikel.
+- Artikel terverifikasi.
+- Artikel belum diverifikasi.
+- Artikel yang perlu diperbaiki.
+
+==================================================
+BAGIAN 17 — PENGELOLAAN DAN QUALITY CONTROL
+==================================================
+
+Buat halaman pengelolaan khusus untuk audit.
+
+Tampilkan statistik:
+
+- Total artikel.
+- Artikel terverifikasi.
+- Artikel belum diperiksa.
+- Artikel perlu diperbaiki.
+- Artikel duplikat.
+- Artikel tanpa referensi.
+- Artikel tanpa gambar.
+- Gambar salah.
+- Gambar belum diverifikasi.
+- Hyperlink rusak.
+- Hyperlink salah sasaran.
+- Kategori duplikat.
+- Subkategori duplikat.
+
+Buat daftar pekerjaan yang dapat difilter.
+
+Contoh:
+
+| Pemeriksaan | Jumlah |
+|---|---:|
+| Artikel belum diperiksa | berdasarkan database |
+| Gambar belum diverifikasi | berdasarkan database |
+| Link rusak | berdasarkan database |
+| Artikel duplikat | berdasarkan database |
+| Artikel siap diterbitkan | berdasarkan database |
+
+Sediakan tombol:
+- Periksa ulang.
+- Perbaiki.
+- Tandai terverifikasi.
+- Tandai perlu sumber.
+- Tandai duplikat.
+- Lihat artikel.
+- Lihat gambar.
+- Lihat referensi.
+
+Jangan membuat statistik palsu.
+
+Semua angka harus dihitung dari database sebenarnya.
+
+==================================================
+BAGIAN 18 — DESAIN WINDOWS DAN ANDROID
+==================================================
+
+Aplikasi harus mendukung Windows dan Android.
+
+Windows:
+- Tampilan desktop.
+- Sidebar collapsible.
+- Tab horizontal seperti Chrome.
+- Area artikel luas.
+- Pengelolaan database.
+- Import dan export.
+- Pengeditan artikel.
+- Pengelolaan gambar.
+
+Android:
+- Tampilan responsif.
+- Sidebar atau drawer.
+- Tab yang dapat digeser.
+- Tombol tambah tab.
+- Editor artikel yang nyaman digunakan.
+- Pengaturan lengkap.
+- Import dan export.
+- Pemilihan folder eksternal melalui mekanisme penyimpanan Android yang sesuai.
+
+Database harus dapat dipindahkan dari Windows ke Android.
+
+Jangan menyimpan seluruh database dan gambar ke dalam APK.
+
+Gunakan folder eksternal yang dipilih pengguna.
+
+Pastikan aplikasi Android dapat mengakses folder tersebut melalui Android Storage Access Framework atau mekanisme penyimpanan yang sesuai.
+
+Pertahankan kompatibilitas database antarplatform.
+
+==================================================
+BAGIAN 19 — BATAS PENYIMPANAN 8 GB
+==================================================
+
+Target penyimpanan keseluruhan maksimal 8 GB.
+
+Perhatikan:
+
+- Database.
+- Artikel.
+- Indeks pencarian.
+- Gambar.
+- Thumbnail.
+- Metadata.
+- Cache.
+- File aplikasi.
+
+Optimalkan gambar menggunakan WebP atau format lain yang efisien.
+
+Jangan menyimpan gambar duplikat.
+
+Gunakan satu file gambar untuk beberapa artikel jika memang merupakan gambar yang sama dan penggunaan lisensinya memungkinkan.
+
+Sediakan:
+- Statistik ukuran database.
+- Statistik ukuran gambar.
+- Statistik ukuran indeks.
+- Statistik ukuran cache.
+- Peringatan ketika kapasitas mendekati 8 GB.
+
+Jangan menghapus gambar atau artikel secara otomatis hanya untuk memenuhi batas penyimpanan.
+
+Berikan rekomendasi optimasi terlebih dahulu.
+
+==================================================
+BAGIAN 20 — SUMBER DATA DAN LISENSI
+==================================================
+
+Gunakan sumber yang sah dan dapat dilacak.
+
+Prioritaskan:
+- Wikimedia.
+- Wikidata.
+- Wikimedia Commons.
+- OpenStax.
+- GBIF.
+- iNaturalist.
+- USGS.
+- FAO.
+- WHO.
+- UNESCO.
+- Museum.
+- Universitas.
+- Situs pemerintah.
+- Publikasi ilmiah open access.
+
+Perhatikan lisensi setiap sumber.
+
+Jangan menganggap semua gambar Wikimedia Commons memiliki lisensi yang sama.
+
+Simpan atribusi dan lisensi sesuai ketentuan masing-masing.
+
+Jangan menyalin konten berhak cipta secara sembarangan.
+
+Artikel yang dirangkum atau ditulis ulang dari sumber harus tetap memiliki referensi.
+
+==================================================
+BAGIAN 21 — PROSES PENGERJAAN BERTAHAP
+==================================================
+
+Jangan mencoba memperbaiki seluruh database dalam satu proses yang tidak dapat dilanjutkan.
+
+Gunakan batch.
+
+Tahap 1:
+- Audit struktur aplikasi.
+- Audit database.
+- Audit kategori.
+- Audit artikel.
+- Audit gambar.
+- Audit hyperlink.
+- Buat laporan.
+
+Tahap 2:
+- Normalisasi kategori.
+- Gabungkan kategori duplikat.
+- Pertahankan ID artikel yang valid.
+- Perbaiki relasi kategori.
+
+Tahap 3:
+- Periksa artikel.
+- Periksa sumber.
+- Periksa gambar.
+- Periksa hyperlink.
+- Perbaiki data yang salah.
+
+Tahap 4:
+- Implementasikan editor artikel.
+- Implementasikan penyimpanan.
+- Implementasikan riwayat revisi.
+
+Tahap 5:
+- Implementasikan sistem tab seperti Chrome.
+- Implementasikan navigasi.
+- Implementasikan pemulihan tab.
+
+Tahap 6:
+- Rapikan sidebar.
+- Buat semua menu utama collapsible.
+- Satukan pengaturan dalam Settings.
+
+Tahap 7:
+- Implementasikan fitur Windows dan Android.
+- Periksa import dan export.
+- Uji kompatibilitas database.
+
+Tahap 8:
+- Uji pencarian.
+- Uji hyperlink.
+- Uji gambar.
+- Uji database.
+- Uji kapasitas penyimpanan.
+- Uji pemulihan data.
+
+Tahap 9:
+- Audit akhir.
+- Buat laporan.
+- Perbarui versi.
+- Buat backup.
+
+Setiap tahap harus memiliki checkpoint.
+
+Jika proses berhenti, lanjutkan dari checkpoint terakhir tanpa mengulang pekerjaan yang sudah selesai.
+
+==================================================
+BAGIAN 22 — SYARAT SEBELUM MENYATAKAN PROYEK SELESAI
+==================================================
+
+Proyek belum boleh dinyatakan selesai jika:
+
+- Masih ada artikel yang belum diperiksa.
+- Masih ada gambar yang belum diverifikasi.
+- Masih ada hyperlink yang belum diuji.
+- Masih ada duplikasi kategori yang belum ditangani.
+- Masih ada artikel duplikat yang belum ditangani.
+- Masih ada perubahan yang belum tersimpan.
+- Masih ada fitur yang hanya berupa tampilan tanpa fungsi.
+- Import dan export belum diuji.
+- Database belum diperiksa integritasnya.
+
+Buat laporan akhir yang memuat:
+
+1. Jumlah seluruh artikel.
+2. Jumlah artikel VERIFIED.
+3. Jumlah artikel yang belum diperiksa.
+4. Jumlah artikel yang diperbaiki.
+5. Jumlah artikel duplikat.
+6. Jumlah kategori akhir.
+7. Jumlah subkategori akhir.
+8. Jumlah gambar asli.
+9. Jumlah ilustrasi AI.
+10. Jumlah gambar yang belum diverifikasi.
+11. Jumlah referensi valid.
+12. Jumlah hyperlink valid.
+13. Jumlah hyperlink rusak.
+14. Ukuran database.
+15. Ukuran keseluruhan proyek.
+16. Versi aplikasi.
+17. Versi database.
+18. Fitur yang berhasil diuji.
+19. Fitur yang belum selesai.
+20. Pekerjaan yang masih harus dilakukan.
+
+Jangan mengarang angka untuk laporan.
+
+==================================================
+BAGIAN 23 — INSTRUKSI PELAKSANAAN PERTAMA
+==================================================
+
+Mulai dengan memeriksa proyek yang tersedia.
+
+JANGAN langsung membuat seluruh artikel baru.
+
+JANGAN langsung mengganti seluruh gambar.
+
+JANGAN langsung menghapus kategori lama.
+
+JANGAN menganggap seluruh artikel sudah benar.
+
+Langkah pertama yang harus kamu lakukan:
+
+1. Identifikasi struktur proyek.
+2. Identifikasi database yang digunakan.
+3. Hitung seluruh artikel.
+4. Daftarkan seluruh kategori dan subkategori.
+5. Deteksi kategori yang redundan.
+6. Deteksi artikel duplikat.
+7. Buat daftar gambar dan sumbernya.
+8. Buat daftar hyperlink internal.
+9. Lakukan audit awal.
+10. Tampilkan laporan hasil audit.
+
+Setelah audit, kerjakan perbaikan secara bertahap.
+
+Jika ada keterbatasan akses sumber, keterbatasan kuota, atau kemampuan pemeriksaan gambar, nyatakan dengan jelas.
+
+Jangan berpura-pura telah memeriksa sesuatu yang belum diperiksa.
+
+**PRIORITAS TERTINGGI: AKURASI ARTIKEL, KECocokan GAMBAR, KETEPATAN REFERENSI, DAN KETEPATAN HYPERLINK.**
+
+Lebih baik memiliki artikel lebih sedikit tetapi benar daripada memiliki 100.000 artikel yang isinya tidak dapat dipercaya.
+
+Bangun Universal Offline Encyclopedia sebagai ensiklopedia offline yang akurat, terstruktur, dapat diperiksa, dapat diedit, dan dapat dikembangkan dalam jangka panjang.

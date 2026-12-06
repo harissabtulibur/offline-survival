@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Penyamakan Nabati Kulit dengan Tanin Kulit Kayu">
+  <rect width="800" height="450" fill="#ffedd5"/>
+  <rect x="18" y="18" width="764" height="414" rx="14" fill="#fbf9f5" stroke="#7c2d12" stroke-opacity="0.35" stroke-width="2"/>
+  <g stroke="#7c2d12" stroke-opacity="0.07" stroke-width="1">
+    <line x1="18" y1="90" x2="782" y2="90"/>
+    <line x1="18" y1="360" x2="782" y2="360"/>
+    <line x1="110" y1="90" x2="110" y2="360"/>
+    <line x1="690" y1="90" x2="690" y2="360"/>
+  </g>
+  <text x="42" y="54" font-size="12" font-family="monospace" font-weight="bold" fill="#7c2d12">PELAT TEKNIS ARSIP #85 · KULIT · OFFLINE SURVIVAL INTERNET</text>
+  <text x="42" y="76" font-size="19" font-family="Georgia, serif" font-weight="bold" fill="#1c1917">Penyamakan Nabati Kulit dengan Tanin Kulit Kayu</text>
+  <rect x="140" y="145" width="210" height="150" rx="10" fill="#fff" stroke="#7c2d12" stroke-width="2.5"/>
+    <circle cx="245" cy="220" r="44" fill="#7c2d12" fill-opacity="0.16" stroke="#7c2d12" stroke-width="2"/>
+    <rect x="390" y="145" width="260" height="150" rx="10" fill="#fff" stroke="#7c2d12" stroke-width="2.5"/>
+    <text x="520" y="205" text-anchor="middle" font-size="12" font-family="monospace" fill="#7c2d12">STANDAR TEKNIS TERUJI</text>
+    <text x="520" y="235" text-anchor="middle" font-size="11" font-family="monospace" fill="#7c2d12">PRAKTIS &amp; MANDIRI</text>
+  <text x="42" y="395" font-size="11" font-family="monospace" fill="#57534e">LISENSI: CC0 1.0 PUBLIC DOMAIN · SKEMA LOKAL STANDAR ENSIKLOPEDIA INDONESIA &amp; TROPIS</text>
+</svg>

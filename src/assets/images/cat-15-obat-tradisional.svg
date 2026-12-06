@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Identifikasi Tanaman Obat Keluarga (TOGA)">
+  <rect width="800" height="450" fill="#dcfce7"/>
+  <rect x="18" y="18" width="764" height="414" rx="14" fill="#fbf9f5" stroke="#166534" stroke-opacity="0.35" stroke-width="2"/>
+  <g stroke="#166534" stroke-opacity="0.07" stroke-width="1">
+    <line x1="18" y1="90" x2="782" y2="90"/>
+    <line x1="18" y1="360" x2="782" y2="360"/>
+    <line x1="110" y1="90" x2="110" y2="360"/>
+    <line x1="690" y1="90" x2="690" y2="360"/>
+  </g>
+  <text x="42" y="54" font-size="12" font-family="monospace" font-weight="bold" fill="#166534">PELAT TEKNIS ARSIP #15 · HERBAL · OFFLINE SURVIVAL INTERNET</text>
+  <text x="42" y="76" font-size="19" font-family="Georgia, serif" font-weight="bold" fill="#1c1917">Identifikasi Tanaman Obat Keluarga (TOGA)</text>
+  
+        <path d="M240 295 C240 220 265 155 320 125 C315 195 290 255 240 295 Z" fill="#15803d" fill-opacity="0.22" stroke="#15803d" stroke-width="2.5"/>
+        <path d="M240 295 C205 245 170 215 140 195 C185 190 225 225 240 295 Z" fill="#16a34a" fill-opacity="0.18" stroke="#15803d" stroke-width="2"/>
+        <rect x="420" y="160" width="210" height="135" rx="8" fill="#ffffff" stroke="#166534" stroke-width="2.5"/>
+        <text x="525" y="205" text-anchor="middle" font-size="12" font-family="monospace" fill="#166534">DOSIS TERUKUR</text>
+        <text x="525" y="235" text-anchor="middle" font-size="11" font-family="monospace" fill="#166534">SIMPLISIA BERSIH</text>
+        <text x="525" y="262" text-anchor="middle" font-size="11" font-family="monospace" fill="#b91c1c">CEK KONTRAINDIKASI</text>
+  <text x="42" y="395" font-size="11" font-family="monospace" fill="#57534e">LISENSI: CC0 1.0 PUBLIC DOMAIN · SKEMA LOKAL STANDAR ENSIKLOPEDIA INDONESIA &amp; TROPIS</text>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Kandang Terpadu & Akuakultur Rumah Tangga">
+  <rect width="800" height="450" fill="#ffedd5"/>
+  <rect x="18" y="18" width="764" height="414" rx="14" fill="#fbf9f5" stroke="#7c2d12" stroke-opacity="0.35" stroke-width="2"/>
+  <g stroke="#7c2d12" stroke-opacity="0.07" stroke-width="1">
+    <line x1="18" y1="90" x2="782" y2="90"/>
+    <line x1="18" y1="360" x2="782" y2="360"/>
+    <line x1="110" y1="90" x2="110" y2="360"/>
+    <line x1="690" y1="90" x2="690" y2="360"/>
+  </g>
+  <text x="42" y="54" font-size="12" font-family="monospace" font-weight="bold" fill="#7c2d12">PELAT TEKNIS ARSIP #07 · TERNAK · OFFLINE SURVIVAL INTERNET</text>
+  <text x="42" y="76" font-size="19" font-family="Georgia, serif" font-weight="bold" fill="#1c1917">Kandang Terpadu & Akuakultur Rumah Tangga</text>
+  
+        <polygon points="150,200 280,130 410,200" fill="#7c2d12" fill-opacity="0.16" stroke="#7c2d12" stroke-width="2.5"/>
+        <rect x="170" y="200" width="220" height="105" fill="#ffffff" stroke="#7c2d12" stroke-width="2.5"/>
+        <line x1="230" y1="200" x2="230" y2="305" stroke="#7c2d12" stroke-width="1.8"/>
+        <line x1="290" y1="200" x2="290" y2="305" stroke="#7c2d12" stroke-width="1.8"/>
+        <rect x="460" y="220" width="200" height="85" rx="8" fill="#0ea5e9" fill-opacity="0.22" stroke="#0284c7" stroke-width="2.5"/>
+        <text x="560" y="268" text-anchor="middle" font-size="11" font-family="monospace" fill="#0c4a6e">KOLAM TERPAL LELE</text>
+  <text x="42" y="395" font-size="11" font-family="monospace" fill="#57534e">LISENSI: CC0 1.0 PUBLIC DOMAIN · SKEMA LOKAL STANDAR ENSIKLOPEDIA INDONESIA &amp; TROPIS</text>
+</svg>

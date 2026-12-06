@@ -1,0 +1,6 @@
+{
+  "name": "OFFLINE SURVIVAL INTERNET",
+  "description": "Perpustakaan pengetahuan darurat dan survival offline berisi indeks 3.600 artikel praktis dalam 120 kategori untuk Indonesia dan daerah tropis, lengkap dengan pencarian lokal dan pengekspor paket HTML offline.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

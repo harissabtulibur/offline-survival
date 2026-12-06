@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Anatomi Tudung, Bilah, Cincin & Volva Jamur">
+  <rect width="800" height="450" fill="#f3e8ff"/>
+  <rect x="18" y="18" width="764" height="414" rx="14" fill="#fbf9f5" stroke="#581c87" stroke-opacity="0.35" stroke-width="2"/>
+  <g stroke="#581c87" stroke-opacity="0.07" stroke-width="1">
+    <line x1="18" y1="90" x2="782" y2="90"/>
+    <line x1="18" y1="360" x2="782" y2="360"/>
+    <line x1="110" y1="90" x2="110" y2="360"/>
+    <line x1="690" y1="90" x2="690" y2="360"/>
+  </g>
+  <text x="42" y="54" font-size="12" font-family="monospace" font-weight="bold" fill="#581c87">PELAT TEKNIS ARSIP #11 · MIKOLOGI · OFFLINE SURVIVAL INTERNET</text>
+  <text x="42" y="76" font-size="19" font-family="Georgia, serif" font-weight="bold" fill="#1c1917">Anatomi Tudung, Bilah, Cincin & Volva Jamur</text>
+  
+        <path d="M180 210 C180 125 360 125 360 210 Z" fill="#581c87" fill-opacity="0.2" stroke="#581c87" stroke-width="2.5"/>
+        <rect x="250" y="210" width="40" height="95" fill="#ffffff" stroke="#581c87" stroke-width="2.5"/>
+        <ellipse cx="270" cy="242" rx="34" ry="8" fill="#581c87" fill-opacity="0.25" stroke="#581c87" stroke-width="2"/>
+        <path d="M235 305 Q270 282 305 305" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+        <text x="440" y="175" font-size="12" font-family="monospace" fill="#581c87">← Tudung (Pileus)</text>
+        <text x="440" y="210" font-size="12" font-family="monospace" fill="#581c87">← Bilah Insang (Lamela)</text>
+        <text x="440" y="246" font-size="12" font-family="monospace" fill="#581c87">← Cincin (Annulus)</text>
+        <text x="440" y="295" font-size="12" font-family="monospace" fill="#dc2626">← Volva (Ciri Waspada)</text>
+  <text x="42" y="395" font-size="11" font-family="monospace" fill="#57534e">LISENSI: CC0 1.0 PUBLIC DOMAIN · SKEMA LOKAL STANDAR ENSIKLOPEDIA INDONESIA &amp; TROPIS</text>
+</svg>

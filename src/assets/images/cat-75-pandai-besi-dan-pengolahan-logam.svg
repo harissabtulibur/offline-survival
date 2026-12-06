@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Tungku Tempa Arang, Penempaan & Sepuh Baja">
+  <rect width="800" height="450" fill="#fee2e2"/>
+  <rect x="18" y="18" width="764" height="414" rx="14" fill="#fbf9f5" stroke="#7f1d1d" stroke-opacity="0.35" stroke-width="2"/>
+  <g stroke="#7f1d1d" stroke-opacity="0.07" stroke-width="1">
+    <line x1="18" y1="90" x2="782" y2="90"/>
+    <line x1="18" y1="360" x2="782" y2="360"/>
+    <line x1="110" y1="90" x2="110" y2="360"/>
+    <line x1="690" y1="90" x2="690" y2="360"/>
+  </g>
+  <text x="42" y="54" font-size="12" font-family="monospace" font-weight="bold" fill="#7f1d1d">PELAT TEKNIS ARSIP #75 · TEMPA · OFFLINE SURVIVAL INTERNET</text>
+  <text x="42" y="76" font-size="19" font-family="Georgia, serif" font-weight="bold" fill="#1c1917">Tungku Tempa Arang, Penempaan & Sepuh Baja</text>
+  <circle cx="245" cy="215" r="62" fill="#fff" stroke="#7f1d1d" stroke-width="3"/>
+      <circle cx="245" cy="215" r="22" fill="#7f1d1d" fill-opacity="0.2" stroke="#7f1d1d" stroke-width="2"/>
+      <line x1="307" y1="215" x2="430" y2="215" stroke="#7f1d1d" stroke-width="3"/>
+      <rect x="430" y="155" width="210" height="120" rx="8" fill="#fff" stroke="#7f1d1d" stroke-width="2.5"/>
+      <text x="535" y="208" text-anchor="middle" font-size="12" font-family="monospace" fill="#7f1d1d">EFISIENSI DAYA</text>
+      <text x="535" y="232" text-anchor="middle" font-size="11" font-family="monospace" fill="#7f1d1d">&amp; PROTEKSI BEBAN</text>
+  <text x="42" y="395" font-size="11" font-family="monospace" fill="#57534e">LISENSI: CC0 1.0 PUBLIC DOMAIN · SKEMA LOKAL STANDAR ENSIKLOPEDIA INDONESIA &amp; TROPIS</text>
+</svg>

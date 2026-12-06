@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Transisi 72 Jam ke Kemandirian Multi-Tahun">
+  <rect width="800" height="450" fill="#ecfdf5"/>
+  <rect x="18" y="18" width="764" height="414" rx="14" fill="#fbf9f5" stroke="#14532d" stroke-opacity="0.35" stroke-width="2"/>
+  <g stroke="#14532d" stroke-opacity="0.07" stroke-width="1">
+    <line x1="18" y1="90" x2="782" y2="90"/>
+    <line x1="18" y1="360" x2="782" y2="360"/>
+    <line x1="110" y1="90" x2="110" y2="360"/>
+    <line x1="690" y1="90" x2="690" y2="360"/>
+  </g>
+  <text x="42" y="54" font-size="12" font-family="monospace" font-weight="bold" fill="#14532d">PELAT TEKNIS ARSIP #50 · JANGKA PANJANG · OFFLINE SURVIVAL INTERNET</text>
+  <text x="42" y="76" font-size="19" font-family="Georgia, serif" font-weight="bold" fill="#1c1917">Transisi 72 Jam ke Kemandirian Multi-Tahun</text>
+  
+        <rect x="130" y="135" width="220" height="165" rx="10" fill="#ffffff" stroke="#14532d" stroke-width="2.5"/>
+        <circle cx="240" cy="215" r="44" fill="#14532d" fill-opacity="0.16" stroke="#14532d" stroke-width="2.5"/>
+        <line x1="175" y1="215" x2="305" y2="215" stroke="#14532d" stroke-width="1.8" stroke-dasharray="4 3"/>
+        <line x1="240" y1="150" x2="240" y2="280" stroke="#14532d" stroke-width="1.8" stroke-dasharray="4 3"/>
+        <rect x="395" y="135" width="275" height="45" rx="6" fill="#14532d" fill-opacity="0.12" stroke="#14532d" stroke-width="2"/>
+        <rect x="395" y="195" width="275" height="45" rx="6" fill="#14532d" fill-opacity="0.12" stroke="#14532d" stroke-width="2"/>
+        <rect x="395" y="255" width="275" height="45" rx="6" fill="#14532d" fill-opacity="0.12" stroke="#14532d" stroke-width="2"/>
+        <text x="532" y="162" text-anchor="middle" font-size="11" font-family="monospace" fill="#14532d">01. IDENTIFIKASI &amp; PERSIAPAN</text>
+        <text x="532" y="222" text-anchor="middle" font-size="11" font-family="monospace" fill="#14532d">02. PROSEDUR TEKNIS TERUKUR</text>
+        <text x="532" y="282" text-anchor="middle" font-size="11" font-family="monospace" fill="#14532d">03. MITIGASI RISIKO TROPIS</text>
+  <text x="42" y="395" font-size="11" font-family="monospace" fill="#57534e">LISENSI: CC0 1.0 PUBLIC DOMAIN · SKEMA LOKAL STANDAR ENSIKLOPEDIA INDONESIA &amp; TROPIS</text>
+</svg>

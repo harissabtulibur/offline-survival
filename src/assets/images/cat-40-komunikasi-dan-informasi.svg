@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Estafet Mesh Lokal & Papan Informasi Warga">
+  <rect width="800" height="450" fill="#e0f2fe"/>
+  <rect x="18" y="18" width="764" height="414" rx="14" fill="#fbf9f5" stroke="#0369a1" stroke-opacity="0.35" stroke-width="2"/>
+  <g stroke="#0369a1" stroke-opacity="0.07" stroke-width="1">
+    <line x1="18" y1="90" x2="782" y2="90"/>
+    <line x1="18" y1="360" x2="782" y2="360"/>
+    <line x1="110" y1="90" x2="110" y2="360"/>
+    <line x1="690" y1="90" x2="690" y2="360"/>
+  </g>
+  <text x="42" y="54" font-size="12" font-family="monospace" font-weight="bold" fill="#0369a1">PELAT TEKNIS ARSIP #40 · INFORMASI · OFFLINE SURVIVAL INTERNET</text>
+  <text x="42" y="76" font-size="19" font-family="Georgia, serif" font-weight="bold" fill="#1c1917">Estafet Mesh Lokal & Papan Informasi Warga</text>
+  
+        <line x1="250" y1="120" x2="250" y2="310" stroke="#0369a1" stroke-width="4"/>
+        <line x1="165" y1="145" x2="335" y2="145" stroke="#0369a1" stroke-width="3"/>
+        <path d="M295 115 Q335 145 295 175 M325 100 Q375 145 325 190" fill="none" stroke="#0284c7" stroke-width="2.5"/>
+        <rect x="440" y="190" width="180" height="110" rx="8" fill="#ffffff" stroke="#0369a1" stroke-width="2.5"/>
+        <text x="530" y="232" text-anchor="middle" font-size="12" font-family="monospace" fill="#0369a1">VHF 144 MHz</text>
+        <text x="530" y="256" text-anchor="middle" font-size="11" font-family="monospace" fill="#0369a1">ANTENA DIPOL 1/2 λ</text>
+  <text x="42" y="395" font-size="11" font-family="monospace" fill="#57534e">LISENSI: CC0 1.0 PUBLIC DOMAIN · SKEMA LOKAL STANDAR ENSIKLOPEDIA INDONESIA &amp; TROPIS</text>
+</svg>

@@ -344,6 +344,124 @@ function getCategoryTemplate(categoryId: number): CategoryKnowledgeTemplate {
     };
   }
 
+  // Flora Nusantara, Botani Ekonomi, Tanaman Pangan, Obat, Racun & Ekologi Tumbuhan (121 - 160)
+  if (group === 'Flora') {
+    return {
+      toolsBase: [
+        'Lup/kaca pembesar lapangan (10x), pisau lipat bersih, dan kantong spesimen berpori berlabel',
+        'Buku catatan botani lapangan berisi ciri daun, batang, bunga, buah, getah, dan habitat tumbuh',
+        'Sarung tangan kerja kain tebal untuk melindungi tangan dari duri, bulu gatal, atau getah iritan',
+        'Wadah bersih untuk uji sederhana bagian tanaman serta alat ukur panjang/diameter lokal',
+      ],
+      basicPrinciple:
+        'Pengenalan flora Indonesia membutuhkan ketelitian morfologi ganda karena kemiripan antara spesies bermanfaat dan spesies beracun sering terjadi di hutan tropis, rawa, maupun pekarangan. Prinsip utama botani lapangan adalah memverifikasi minimal tiga ciri kunci (susunan daun, bentuk tulang daun/bunga, dan karakter getah/aroma) sebelum memanfaatkan tumbuhan untuk pangan, obat, serat, atau bangunan, sekaligus menjaga kelestarian populasi alaminya.',
+      stepsTemplates: (item) => [
+        {
+          stepNumber: 1,
+          heading: 'Observasi Habitat, Ketinggian, dan Ekosistem Tumbuh',
+          detail: `Catat lingkungan tempat spesimen ditemukan sebelum menerapkan "${item.title}"—apakah di tanah rawa gambut, hutan sekunder, pesisir pantai, lereng pegunungan, atau tepi sungai. Faktor tanah dan naungan memengaruhi kandungan zat aktif dan kelayakan pemanfaatan.`,
+        },
+        {
+          stepNumber: 2,
+          heading: 'Verifikasi Tiga Ciri Morfologi Utama',
+          detail: 'Periksa pola duduk daun (tunggal/majemuk, berhadapan/berseling), bentuk tepi daun, tekstur kulit batang, warna getah saat dilukai tipis, serta ciri khas bunga atau buahnya. Jangan pernah mengidentifikasi tumbuhan hanya dari satu ciri warna atau bentuk daun.',
+        },
+        {
+          stepNumber: 3,
+          heading: 'Pemanfaatan, Pemeliharaan, atau Uji Keamanan Terukur',
+          detail: `Jalankan prosedur utama pada "${item.title}" sesuai bagian tanaman yang tepat (akar, rimpang, batang, daun, atau biji), lakukan pengolahan penghilang getah/oksalat bila diwajibkan, dan ambil secukupnya tanpa merusak tanaman induk.`,
+        },
+        {
+          stepNumber: 4,
+          heading: 'Dokumentasi Spesimen dan Regenerasi Populasi',
+          detail: 'Catat nama lokal daerah, musim berbunga/berbuah, serta simpan biji atau setek sehat untuk ditanam kembali di zona penyangga komunitas agar sumber daya flora tetap lestari.',
+        },
+      ],
+      altMethods: (item) => [
+        `Apabila spesies utama yang dibahas pada "${item.title}" tidak ditemukan di wilayah pulau Anda, carilah kerabat satu famili botani yang dikenal aman oleh masyarakat adat setempat dan lakukan verifikasi ciri morfologi yang sama ketatnya.`,
+        'Untuk pelestarian tanpa alat laboratorium, buat herbarium kering sederhana menggunakan kertas koran bekas dan papan pengepres kayu yang diberi label lokasi lengkap.',
+      ],
+      realExamples: (item) => [
+        `Kader botani desa dan kelompok pecinta alam di Jawa, Sumatra, Kalimantan, dan Papua menerapkan "${item.title}" untuk memetakan cadangan pangan hutan, tanaman obat keluarga, dan vegetasi penahan erosi.`,
+        'Petani agroforestri memadukan pengetahuan flora lokal dalam sistem kebun campur (talun/pekubonan) guna menjaga ketahanan pangan sekaligus keanekaragaman hayati.',
+      ],
+      mistakes: () => [
+        'Menganggap tumbuhan yang dimakan burung atau monyet pasti aman dikonsumsi langsung oleh manusia tanpa pengolahan (beberapa satwa kebal terhadap glikosida atau alkaloid tertentu).',
+        'Menggunakan nama daerah tanpa memeriksa ciri botani karena satu nama lokal di Indonesia sering merujuk pada dua spesies berbeda di pulau lain.',
+        'Memanen akar atau menguliti batang melingkar penuh (girdling) yang menyebabkan pohon induk mati.',
+      ],
+      safetyWarnings: () => [
+        'PERINGATAN KEAMANAN BOTANI: Banyak flora tropis mengandung getah korosif, kalsium oksalat jarum (keladi/talas liar tertentu), glikosida sianogenik (biji picung/gadung mentah), atau alkaloid mematikan (kecubung, upas, jarak). Selalu gunakan sarung tangan saat menguji tumbuhan asing dan hentikan kontak bila muncul rasa gatal, perih, atau mati rasa.',
+        'Hindari memanen tumbuhan di tepi jalan raya padat, kawasan tercemar limbah tambang, atau lahan pertanian yang baru disemprot pestisida sistemik.',
+      ],
+      emergencyAction:
+        'Jika terjadi iritasi kulit/mata akibat getah beracun, segera bilas dengan air bersih mengalir minimal 15 menit (jangan digosok). Bila tertelan bagian tanaman beracun hingga muncul mual, kebas mulut, atau sesak napas, hentikan konsumsi, simpan sisa bagian tanaman sebagai bukti identifikasi, dan bawa korban ke fasilitas medis secepatnya.',
+      indonesiaTips: () => [
+        'Indonesia adalah negara megabiodiversitas dengan ribuan spesies flora unik di kawasan Paparan Sunda (Sumatra–Jawa–Kalimantan), Wallacea (Sulawesi–Nusa Tenggara–Maluku), dan Paparan Sahul (Papua).',
+        'Hormati status perlindungan spesies langka maupun tumbuhan endemik kawasan konservasi (Taman Nasional/Hutan Lindung) serta pelajari pengetahuan etnobotani dari tetua desa setempat.',
+      ],
+    };
+  }
+
+  // Fauna Nusantara, Ekologi Satwa, Keselamatan Satwa Berbisa, Penangkaran & Konservasi (161 - 200)
+  if (group === 'Fauna') {
+    return {
+      toolsBase: [
+        'Buku catatan pengamatan satwa (jejak kaki, suara, waktu aktif, dan arah pergerakan)',
+        'Teropong atau senter lapangan yang dipakai secara bijak tanpa menyilaukan satwa liar',
+        'Perlengkapan pelindung diri: sepatu bot/tertutup tinggi, celana panjang tebal, dan tongkat pengaman jarak aman',
+        'Peralatan P3K lapangan khusus gigitan/sengatan (perban elastis imobilisasi, bidai, air bersih, dan sabun)',
+      ],
+      basicPrinciple:
+        'Pengetahuan fauna yang tangguh menggabungkan pemahaman perilaku alami satwa, peran ekologisnya dalam rantai makanan, pemanfaatan berkelanjutan pada jenis yang legal dan aman, serta protokol keselamatan mutlak terhadap satwa berbisa, predator, dan pembawa zoonosis. Di alam liar maupun kawasan permukiman, pencegahan kontak berisiko jauh lebih efektif daripada penanganan darurat.',
+      stepsTemplates: (item) => [
+        {
+          stepNumber: 1,
+          heading: 'Identifikasi Tanda Keberadaan dan Habitat Satwa',
+          detail: `Amati jejak kaki, kotoran, bekas makan, sarang, atau waktu aktivitas (diurnal vs nokturnal) yang relevan dengan "${item.title}" dari jarak aman tanpa memprovokasi atau menyudutkan satwa.`,
+        },
+        {
+          stepNumber: 2,
+          heading: 'Penilaian Peran Ekologis, Legalitas, dan Tingkat Bahaya',
+          detail: 'Pastikan status perlindungan satwa (apakah satwa dilindungi KLHK/IUCN, hama pertanian, ternak potensial, atau satwa berisiko medis tinggi) serta pahami perilaku defensif alaminya.',
+        },
+        {
+          stepNumber: 3,
+          heading: 'Penerapan Langkah Pengelolaan, Mitigasi, atau Penanganan Aman',
+          detail: `Laksanakan praktik "${item.title}" secara etis dan terkendali—jaga jarak aman, gunakan penghalang fisik jika berhadapan dengan satwa agresif, atau terapkan biosekuriti kandang yang bersih pada budidaya satwa pangan legal.`,
+        },
+        {
+          stepNumber: 4,
+          heading: 'Pencatatan Pola Musiman dan Biosekuriti Komunitas',
+          detail: 'Catat lokasi perjumpaan, musim kawin atau migrasi, dan bersihkan seluruh sisa pakan maupun sampah agar tidak menarik satwa liar atau vektor penyakit ke area hunian warga.',
+        },
+      ],
+      altMethods: (item) => [
+        `Jika tidak memiliki perangkat pemantau modern saat menerapkan "${item.title}", gunakan pengamatan jejak pada tanah basah/pasir, pemetaan sumber air yang sering dikunjungi satwa, serta jadwal ronda pengamanan lingkungan bersama warga.`,
+        'Dalam konflik manusia-satwa di tepi hutan, utamakan pengusiran pasif (lampu, bunyi, pagar vegetasi berduri, dan pengelolaan sampah) alih-alih melukai satwa yang justru memicu serangan balik.',
+      ],
+      realExamples: (item) => [
+        `Warga desa penyangga hutan di Sumatra, Kalimantan, dan Sulawesi memanfaatkan pemahaman "${item.title}" untuk mengamankan ternak, kebun, dan jalur aktivitas harian dari konflik satwa liar.`,
+        'Kelompok nelayan, penyelam lokal, dan relawan pesisir menggunakan panduan identifikasi fauna laut berbahaya untuk mencegah sengatan fatal saat mencari ikan di terumbu karang dangkal.',
+      ],
+      mistakes: () => [
+        'Menyentuh, menangkap, atau mengambil foto jarak dekat satwa liar (termasuk ular kecil, ubur-ubur terdampar, atau mamalia kecil yang tampak jinak) karena berisiko gigitan berbisa dan penularan rabies/leptospirosis.',
+        'Menyayat luka gigitan ular, mengisap bisa dengan mulut, atau mengikat tourniquet ketat yang justru mempercepat kematian jaringan dan amputasi.',
+        'Memburu atau memperdagangkan satwa liar dilindungi yang merusak keseimbangan ekosistem pengendali hama alami.',
+      ],
+      safetyWarnings: () => [
+        'PERINGATAN KESELAMATAN FAUNA BERBAHAYA & ZOONOSIS: Satwa berbisa Indonesia (kobra jawa, king cobra, welang/weling, ular tanah, ular bandotan, ikan batu, siput kerucut, gurita cincin biru, ubur-ubur kotak) maupun satwa penular rabies/malaria/leptospirosis dapat berakibat fatal. Jaga jarak minimal 2–3 meter dari ular liar dan jangan pernah membunuh atau menanganinya tanpa keahlian.',
+        'Daging satwa liar wajib dimasak matang sempurna hingga suhu inti >75°C untuk mencegah parasit dan virus zoonotik, serta hindari mengonsumsi ikan karang atau kerang saat terjadi ledakan alga beracun (red tide).',
+      ],
+      emergencyAction:
+        'Jika tergigit ular berbisa: tenangkan korban, JANGAN lari, lepas cincin/jam, pasang bidai imobilisasi (tanpa mengikat aliran darah terlalu ketat), dan segera bawa ke RS dengan fasilitas antivenom (SABU). Untuk gigitan anjing/kera penular rabies atau luka terkontaminasi, cuci luka dengan air mengalir dan sabun selama 15 menit lalu segera ke puskesmas/RS.',
+      indonesiaTips: () => [
+        'Pelajari batas persebaran biogeografi Garis Wallace dan Weber di Indonesia karena jenis satwa berbisa dan endemik di Papua-Maluku berbeda signifikan dengan Sumatra-Jawa-Kalimantan.',
+        'Simpan nomor kontak BKSDA, pemadam kebakaran lokal, dan puskesmas terdekat yang menyediakan serum anti bisa ular serta vaksin anti rabies.',
+      ],
+    };
+  }
+
   // Sains, Literasi, Referensi, Komunikasi, Ekonomi, Masyarakat, Hukum, Psikologi, Lokal, Jangka Panjang (35-44, 49-50)
   return {
     toolsBase: [

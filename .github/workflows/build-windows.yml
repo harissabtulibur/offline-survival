@@ -1,0 +1,46 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install web dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Sync version & generate Windows icon
+        run: |
+          npm run version:sync
+          node scripts/generate-platform-assets.mjs
+
+      - name: Build web bundle
+        run: npm run build
+
+      - name: Install Electron builder dependencies
+        working-directory: electron
+        run: npm install --legacy-peer-deps
+
+      - name: Build Windows Installer (.exe) & Portable
+        working-directory: electron
+        run: npm run dist
+
+      - name: Upload Windows EXE artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-exe
+          path: release/windows/*.exe

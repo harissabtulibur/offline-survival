@@ -14,6 +14,8 @@ import { CATALOG_Q9A } from './catalogQ9a';
 import { CATALOG_Q9B } from './catalogQ9b';
 import { CATALOG_Q10A } from './catalogQ10a';
 import { CATALOG_Q10B } from './catalogQ10b';
+import { CATALOG_FLORA } from './catalogFlora';
+import { CATALOG_FAUNA } from './catalogFauna';
 import { ArticleCatalogItem } from '../types/survival';
 
 function slugify(text: string): string {
@@ -42,6 +44,8 @@ const RAW_ALL: RawCatalogTuple[] = [
   ...CATALOG_Q9B,
   ...CATALOG_Q10A,
   ...CATALOG_Q10B,
+  ...CATALOG_FLORA,
+  ...CATALOG_FAUNA,
 ];
 
 const categoryMap = new Map(CATEGORIES.map((c) => [c.id, c]));
@@ -84,6 +88,8 @@ export const FEATURED_ARTICLE_IDS = [
   '2821',
   '3062',
   '3571',
+  '3631',
+  '4801',
 ];
 
 export const POPULAR_ARTICLE_IDS = [

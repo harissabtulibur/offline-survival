@@ -36,7 +36,7 @@ export interface CategoryMeta {
 }
 
 export interface ArticleCatalogItem {
-  id: string; // "0001" .. "3600"
+  id: string; // "0001" .. "6000"
   numericId: number;
   categoryId: number;
   categoryName: string;
@@ -47,7 +47,7 @@ export interface ArticleCatalogItem {
   difficulty: DifficultyLevel;
   riskLevel: RiskLevel;
   keywords: string[];
-  batchNumber: number; // 1 .. 120
+  batchNumber: number; // 1 .. 200
   diagramType: DiagramType;
   localImage: string;
 }

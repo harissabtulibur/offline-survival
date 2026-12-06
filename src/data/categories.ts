@@ -1,5 +1,6 @@
 import { CategoryMeta, ReferenceSource } from '../types/survival';
 import { EXTRA_CATEGORIES } from './categoriesExtra';
+import { FLORA_FAUNA_CATEGORIES } from './categoriesFloraFauna';
 
 export const LOCAL_IMAGES = {
   hero: '/src/assets/images/hero_survival_library_1796565322809.jpg',
@@ -612,7 +613,11 @@ const CORE_CATEGORIES: CategoryMeta[] = [
   },
 ];
 
-export const CATEGORIES: CategoryMeta[] = [...CORE_CATEGORIES, ...EXTRA_CATEGORIES];
+export const CATEGORIES: CategoryMeta[] = [
+  ...CORE_CATEGORIES,
+  ...EXTRA_CATEGORIES,
+  ...FLORA_FAUNA_CATEGORIES,
+];
 
 export const VERIFIED_REFERENCE_POOL: Record<string, ReferenceSource[]> = {
   water: [
@@ -723,6 +728,46 @@ export const VERIFIED_REFERENCE_POOL: Record<string, ReferenceSource[]> = {
       note: 'Dokumentasi kearifan lokal Indonesia, literasi dasar, dan tata kelola komunitas.',
     },
   ],
+  flora: [
+    {
+      title: 'Plant Resources of South-East Asia (PROSEA) & Herbarium Bogoriense Index',
+      organization: 'BRIN (Badan Riset dan Inovasi Nasional) / PROSEA Foundation',
+      licenseOrAccess: 'Publikasi Ilmiah Akses Terbuka',
+      note: 'Acuan taksonomi, bagian bermanfaat, dan keamanan konsumsi flora Indonesia dan Asia Tenggara.',
+    },
+    {
+      title: 'Wild Food Plants & Agroforestry Technical Manuals',
+      organization: 'Food and Agriculture Organization (FAO)',
+      licenseOrAccess: 'CC BY-NC-SA 3.0 IGO (FAO Open Knowledge)',
+      note: 'Panduan identifikasi tumbuhan pangan liar, legum penambat nitrogen, dan restorasi lahan.',
+    },
+    {
+      title: 'IUCN Red List & Peraturan Tumbuhan Dilindungi Indonesia',
+      organization: 'IUCN / Kementerian LHK RI',
+      licenseOrAccess: 'Dokumen Publik Konservasi',
+      note: 'Status perlindungan flora endemik Nusantara dan batas pemanfaatan lestari.',
+    },
+  ],
+  fauna: [
+    {
+      title: 'Panduan Identifikasi Fauna Nusantara & Zoologi Terapan (Museum Zoologicum Bogoriense)',
+      organization: 'BRIN / LIPI Zoologi Indonesia',
+      licenseOrAccess: 'Publikasi Ilmiah Akses Terbuka',
+      note: 'Klasifikasi satwa darat, perairan tawar, pesisir, serta pemetaan satwa berbisa Indonesia.',
+    },
+    {
+      title: 'Guidelines for the Management of Snakebites & Venomous Marine Stings',
+      organization: 'WHO / IFRC',
+      licenseOrAccess: 'Akses Terbuka Publik WHO',
+      note: 'Protokol pertolongan pertama berbasis bukti pada gigitan ular dan sengatan biota laut berbisa.',
+    },
+    {
+      title: 'Responsible Fisheries, Livestock Health & Wildlife Conflict Prevention',
+      organization: 'FAO & Kementerian Pertanian / KLHK RI',
+      licenseOrAccess: 'Publikasi Terbuka Pemerintah & FAO',
+      note: 'Standar kesehatan ternak, pencegahan zoonosis, dan etika pengelolaan sumber daya fauna.',
+    },
+  ],
 };
 
 const CATEGORY_BY_ID = new Map(CATEGORIES.map((c) => [c.id, c]));
@@ -731,6 +776,8 @@ export function getReferencesForCategory(categoryId: number): ReferenceSource[] 
   if ([1, 2, 13, 45, 51, 88].includes(categoryId)) return VERIFIED_REFERENCE_POOL.water;
   const cat = CATEGORY_BY_ID.get(categoryId);
   if (!cat) return VERIFIED_REFERENCE_POOL.science;
+  if (cat.group === 'Flora') return VERIFIED_REFERENCE_POOL.flora;
+  if (cat.group === 'Fauna') return VERIFIED_REFERENCE_POOL.fauna;
   if (cat.group === 'Air & Pangan') return VERIFIED_REFERENCE_POOL.food;
   if (cat.group === 'Botani & Medis') return VERIFIED_REFERENCE_POOL.medical;
   if (cat.group === 'Energi & Teknik') return VERIFIED_REFERENCE_POOL.energy;

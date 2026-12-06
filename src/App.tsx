@@ -64,6 +64,8 @@ const DOMAIN_GROUPS = [
   'Semua',
   'Air & Pangan',
   'Botani & Medis',
+  'Flora',
+  'Fauna',
   'Energi & Teknik',
   'Konstruksi & Perkakas',
   'Navigasi & Alam',

@@ -62,15 +62,19 @@ export async function saveArticlesBatch(articles: ArticleSectionContent[]): Prom
   }
   try {
     const db = await openDb();
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(STORE_ARTICLES, 'readwrite');
-      const store = tx.objectStore(STORE_ARTICLES);
-      for (const a of articles) {
-        store.put(a);
-      }
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
+    const chunkSize = 1000;
+    for (let i = 0; i < articles.length; i += chunkSize) {
+      const slice = articles.slice(i, i + chunkSize);
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction(STORE_ARTICLES, 'readwrite');
+        const store = tx.objectStore(STORE_ARTICLES);
+        for (const a of slice) {
+          store.put(a);
+        }
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
   } catch {
     // Fallback already stored in memoryArticles
   }
@@ -173,7 +177,7 @@ export async function initializeLibraryStorage(
 
   let alreadyUpgradedFull = false;
   try {
-    alreadyUpgradedFull = localStorage.getItem('osi_v3_3600') === '1';
+    alreadyUpgradedFull = localStorage.getItem('osi_v4_6000') === '1';
   } catch {
     alreadyUpgradedFull = false;
   }
@@ -183,7 +187,7 @@ export async function initializeLibraryStorage(
     !alreadyUpgradedFull &&
     articles.size < ARTICLE_CATALOG.length;
 
-  // Seed articles automatically on first visit (or upgrade previous cached sets to 3.600 articles)
+  // Seed articles automatically on first visit (or upgrade previous cached sets to 6.000 articles)
   if ((articles.size === 0 && !checkpoint) || shouldUpgradeToFullCatalog) {
     const seedItems = seedMode === 'batch1' ? ARTICLE_CATALOG.slice(0, 30) : ARTICLE_CATALOG;
     const compiledSeed = seedItems.map((item) =>
@@ -199,7 +203,7 @@ export async function initializeLibraryStorage(
     );
     await saveCheckpoint(checkpoint);
     try {
-      localStorage.setItem('osi_v3_3600', '1');
+      localStorage.setItem('osi_v4_6000', '1');
     } catch {
       // ignore
     }

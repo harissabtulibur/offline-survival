@@ -41,10 +41,10 @@
           ]
         }
       ],
-      "icon": "../build/icon.ico",
-      "artifactName": "OFFLINE-SURVIVAL-INTERNET-v${version}-${arch}-${target}.${ext}"
+      "icon": "../build/icon.ico"
     },
     "nsis": {
+      "artifactName": "OFFLINE-SURVIVAL-INTERNET-v${version}-${arch}-Setup.${ext}",
       "guid": "d9f4a8e2-7c31-4b65-9e18-2f8a3c1d4e90",
       "oneClick": false,
       "perMachine": false,
@@ -54,6 +54,9 @@
       "shortcutName": "OFFLINE SURVIVAL INTERNET",
       "uninstallDisplayName": "OFFLINE SURVIVAL INTERNET",
       "deleteAppDataOnUninstall": false
+    },
+    "portable": {
+      "artifactName": "OFFLINE-SURVIVAL-INTERNET-v${version}-${arch}-Portable.${ext}"
     }
   }
 }
